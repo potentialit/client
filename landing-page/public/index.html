@@ -51,6 +51,10 @@ button{width:100%;background:linear-gradient(90deg,#15803d,#16a34a);box-shadow:0
 .vsound span{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:7px;max-width:calc(100% - 20px);background:#000a;border:1px solid #ffffff40;border-radius:99px;padding:7px 13px;font-size:14px;line-height:1.25;text-align:left}
 .vsound svg{flex:none;width:18px;height:18px}
 .vsound:focus-visible{outline:3px solid #f59e0b;outline-offset:-3px}
+.vdot{position:absolute;left:50%;top:50%;z-index:4;display:grid;place-items:center;width:68px;height:68px;margin:-34px;border-radius:50%;background:#ea580c;color:#fff;box-shadow:0 6px 18px #0005;pointer-events:none;opacity:0;transition:opacity .35s}
+.vdot svg{width:30px;height:30px}.vdot .on,.sound .vdot .off{display:none}.sound .vdot .on{display:block}
+.vcard.fresh .vdot{opacity:1;transition:none} /* covers YouTube's own play/pause icon for the first seconds */
+.vcard.native .vdot,.vbox:has(.plyr--paused) .vdot{display:none}
 .vcard.sound .vsound,.vcard.native .vsound{display:none}
 .vcard.native .plyr__poster,.vcard.native .plyr__controls{display:none}.vcard.native .plyr__video-wrapper iframe{pointer-events:auto}
 .vcard:not(.wide) .plyr__progress__container{display:none}
@@ -77,20 +81,25 @@ button:disabled{opacity:.6}
 
 <section class="card"><div class="vhead"><h2>ভিডিও রিভিউ</h2><small>যারা খেয়েছেন</small></div>
 <div class="vgrid">
-<div class="vcard wide"><div class="vbox"><img src="https://i.ytimg.com/vi/KcNy4WznWbQ/maxresdefault.jpg" alt="">
+<!-- data-stop: YouTube end-screen cards start here (second), so loop before them. Remove it if the end screen is removed in YouTube Studio. -->
+<div class="vcard wide fresh" data-stop="32"><div class="vbox"><img src="https://i.ytimg.com/vi/KcNy4WznWbQ/maxresdefault.jpg" alt="">
 <div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="KcNy4WznWbQ"></div>
+<i class="vdot"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></i>
 <button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: তামজিদ হাসান"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>অডিও শুনতে ট্যাপ করুন</span></button></div>
 <p class="vcap">তামজিদ হাসান<small>জনপ্রিয় ইসলামী কণ্ঠশিল্পী</small></p></div>
-<div class="vcard wide"><div class="vbox"><img src="https://i.ytimg.com/vi/9EWEHfD6zw4/maxresdefault.jpg" alt="">
+<div class="vcard wide fresh"><div class="vbox"><img src="https://i.ytimg.com/vi/9EWEHfD6zw4/maxresdefault.jpg" alt="">
 <div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="9EWEHfD6zw4"></div>
+<i class="vdot"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></i>
 <button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: মহিউদ্দিন খান"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>অডিও শুনতে ট্যাপ করুন</span></button></div>
 <p class="vcap">মহিউদ্দিন খান<small>আমাদের গুড় খেয়ে মুগ্ধ</small></p></div>
-<div class="vcard"><div class="vbox"><img src="https://i.ytimg.com/vi/qZOjwxC7BpA/maxresdefault.jpg" alt="">
+<div class="vcard fresh"><div class="vbox"><img src="https://i.ytimg.com/vi/qZOjwxC7BpA/maxresdefault.jpg" alt="">
 <div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="qZOjwxC7BpA"></div>
+<i class="vdot"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></i>
 <button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: গুড় নিয়ে কাড়াকাড়ি"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>অডিও শুনুন</span></button></div>
 <p class="vcap">গুড় নিয়ে কাড়াকাড়ি<small>এত স্বাদ যে সবাই একসাথে</small></p></div>
-<div class="vcard"><div class="vbox"><img src="https://i.ytimg.com/vi/zoLImexZM-k/maxresdefault.jpg" alt="">
+<div class="vcard fresh"><div class="vbox"><img src="https://i.ytimg.com/vi/zoLImexZM-k/maxresdefault.jpg" alt="">
 <div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="zoLImexZM-k"></div>
+<i class="vdot"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></i>
 <button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: সবারবাজার পরিবার"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>অডিও শুনুন</span></button></div>
 <p class="vcap">সবারবাজার পরিবার<small>একসাথে গুড় খাওয়ার আনন্দ</small></p></div>
 </div></section>
@@ -275,7 +284,8 @@ function initVideos(){
   document.querySelectorAll('.vcard').forEach(card=>{
     const wide=card.classList.contains('wide');
     // sound = the visitor asked for audio here; keepPlaying = the visitor has not paused it
-    const v={ready:false,sound:false,keepPlaying:true};let heard=false,idle=0,lastTime=-1;
+    const v={ready:false,sound:false,keepPlaying:true};let idle=0,lastTime=-1,played=0;
+    const stop=Number(card.dataset.stop)||Infinity;
     const player=v.player=new Plyr(card.querySelector('.vplayer'),{
       controls:['play-large','play','progress','mute','fullscreen'],iconUrl:'/vendor/plyr-3.8.5/plyr.svg',
       ratio:wide?'16:9':'3:4',autoplay:true,muted:true,storage:{enabled:false},keyboard:{focused:false,global:false},
@@ -285,7 +295,6 @@ function initVideos(){
       all.forEach(o=>{if(o!==v)o.setSound(false)});
       v.keepPlaying=true;v.setSound(true);
       if(!v.ready)return;
-      if(!heard){heard=true;player.currentTime=0} // first listen starts from the beginning
       player.play();
       // Some phones stop the video when sound is switched on from outside YouTube's frame:
       // then let the next tap go straight to YouTube.
@@ -293,6 +302,7 @@ function initVideos(){
     };
     card.querySelector('.vsound').addEventListener('click',listen);
     player.on('ready',()=>{v.ready=true;player.muted=true;player.play();if(v.sound)listen()});
+    player.on('statechange',()=>{if(v.ready&&!v.sound)player.embed.mute()});
     player.on('volumechange',()=>{if(v.ready&&v.sound===player.muted)player.muted?v.setSound(false):listen()});
     player.elements.container.addEventListener('click',()=>setTimeout(()=>{v.keepPlaying=!player.paused},200));
     // YouTube can unmute, stall or stop a looping video by itself, so check it twice a second.
@@ -300,11 +310,13 @@ function initVideos(){
       const yt=player.embed;if(!v.ready||!yt||!yt.getPlayerState)return;
       const state=yt.getPlayerState(),t=yt.getCurrentTime()||0,d=yt.getDuration()||0;
       if(!v.sound&&!yt.isMuted())yt.mute();
+      played=state===1?played+1:state===3?played:0;
+      card.classList.toggle('fresh',played<12);
       if(state===1&&t>.4)card.classList.add('live');
       if(card.classList.contains('native')||!v.keepPlaying){idle=0;return}
-      if(d>2&&t>d-.8){yt.seekTo(0,true);idle=0;return} // loop before YouTube's end screen appears
+      if(d>2&&t>Math.min(stop,d-.8)){card.classList.add('fresh');yt.seekTo(0,true);idle=played=0;return} // loop before YouTube's end screen appears
       idle=t===lastTime?idle+1:0;lastTime=t;
-      if(idle&&idle%12===0&&!document.hidden){if(state===3)yt.seekTo(t+.1,true);yt.playVideo()}
+      if(idle&&idle%12===0&&!document.hidden){if(state===3)yt.seekTo(t+.1,true);yt.playVideo();played=0}
     },500);
     all.push(v);
   });
