@@ -30,10 +30,10 @@ button{width:100%;background:linear-gradient(90deg,#15803d,#16a34a);box-shadow:0
 .faq p{margin:10px 0}.foot{text-align:center;padding:24px;background:#4a2408;color:#f5deb8;border-radius:16px 16px 0 0;font-size:14px}
 .cwrap{position:relative}
 .cbtn{position:absolute;top:45%;transform:translateY(-50%);z-index:3;background:#fff;border:2px solid #ea580c;color:#ea580c;width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 2px 10px #0003}
-.cbtn.l{left:-6px}.cbtn.r{right:-6px}.carousel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;-webkit-overflow-scrolling:touch}
-.carousel>*{flex:0 0 82%;scroll-snap-align:center}
+.cbtn.l{left:6px}.cbtn.r{right:6px}.carousel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+.carousel>*{flex:0 0 78%;scroll-snap-align:center}
 .carousel img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;display:block}
-.vwrap{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:9/14}
+.vwrap{position:relative;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 6px 20px #0003;aspect-ratio:9/16}
 .vwrap iframe{width:100%;height:100%;border:0;display:block}
 .vtap{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 16px;border-radius:99px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;z-index:2}
 .vlabel{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,#000d);color:#fff;padding:26px 14px 12px;font-weight:700;pointer-events:none}.sticky{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px;box-shadow:0 -2px 10px #0002}
@@ -46,7 +46,7 @@ body{padding-bottom:80px}
 .hp{position:absolute;left:-9999px;opacity:0;height:0}
 button:disabled{opacity:.6}
 </style></head><body>
-<div class="bar">🎁 সারাদেশে ক্যাশ অন ডেলিভারি</div>
+
 <div class="wrap">
 <div style="background:linear-gradient(90deg,#b45309,#ea580c);color:#fff;text-align:center;font-weight:800;font-size:18px;padding:14px 10px;border-radius:14px;margin-bottom:12px;box-shadow:0 4px 14px #ea580c55">🎁 ৩ কেজিতে ফ্রি ডেলিভারি + পিঠার চাল</div><section class="hero">
 <h1>শীতের খাঁটি খেজুরের গুড়<br>সরাসরি রাজশাহী থেকে</h1>
@@ -55,15 +55,13 @@ button:disabled{opacity:.6}
 <img src="https://cdn.sohozpro.com/5235a6f4-e7d3-46eb-bf95-31c6ca0c8203/1798096034273-30c3dfec.webp" style="width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:14px;margin:12px 0;display:block"><a class="cta" href="#order">অর্ডার করুন — ৩ কেজি কম্বো ১,৪৯০ টাকা</a>
 </section>
 
-<section class="card"><h2>আমাদের গুড়</h2><div class="cwrap"><button class="cbtn l" onclick="slide(this,-1)">‹</button><div class="carousel">
-<img src="https://cdn.sohozpro.com/5235a6f4-e7d3-46eb-bf95-31c6ca0c8203/1798096023216-8f0f6a39.webp" loading="lazy"><img src="https://cdn.sohozpro.com/5235a6f4-e7d3-46eb-bf95-31c6ca0c8203/1797852548948-04a4b983.jpg" loading="lazy"><img src="https://cdn.sohozpro.com/5235a6f4-e7d3-46eb-bf95-31c6ca0c8203/visual-editor/1796710796871-6ed406a4.webp" loading="lazy"><img src="https://cdn.sohozpro.com/5235a6f4-e7d3-46eb-bf95-31c6ca0c8203/1798096034273-30c3dfec.webp" style="object-position:top" loading="lazy">
-</div><button class="cbtn r" onclick="slide(this,1)">›</button></div><p style="text-align:center;color:#7a5c33">👉 পাশে টেনে আরও ছবি দেখুন</p></section><section class="card"><h2>ভিডিও রিভিউ</h2><p style="margin-bottom:12px">ক্রিয়েটরদের রিভিউ</p><div class="cwrap"><button class="cbtn l" onclick="slide(this,-1)">‹</button><div class="carousel"><div class="vwrap"><iframe src="https://www.youtube.com/embed/KcNy4WznWbQ?autoplay=1&mute=1&loop=1&playlist=KcNy4WznWbQ&playsinline=1&rel=0&modestbranding=1&controls=0&enablejsapi=1" allow="autoplay;encrypted-media" allowfullscreen loading="lazy"></iframe>
+<section class="card"><h2>ভিডিও রিভিউ</h2><p style="margin-bottom:12px">ক্রিয়েটরদের রিভিউ</p><div class="cwrap"><button class="cbtn l" onclick="slide(this,-1)">‹</button><div class="carousel"><div class="vwrap"><iframe src="https://www.youtube.com/embed/KcNy4WznWbQ?autoplay=1&mute=1&loop=1&playlist=KcNy4WznWbQ&playsinline=1&rel=0&modestbranding=1&controls=1&enablejsapi=1" allow="autoplay;encrypted-media" allowfullscreen loading="lazy"></iframe>
 <div class="vtap" onclick="unmuteYT(this)">🔇 অডিও শুনতে ট্যাপ করুন</div>
-<div class="vlabel">খাঁটি গুড়ের রিভিউ</div></div><div class="vwrap"><iframe src="https://www.youtube.com/embed/9EWEHfD6zw4?autoplay=1&mute=1&loop=1&playlist=9EWEHfD6zw4&playsinline=1&rel=0&modestbranding=1&controls=0&enablejsapi=1" allow="autoplay;encrypted-media" allowfullscreen loading="lazy"></iframe>
+<div class="vlabel">খাঁটি গুড়ের রিভিউ</div></div><div class="vwrap"><iframe src="https://www.youtube.com/embed/9EWEHfD6zw4?autoplay=1&mute=1&loop=1&playlist=9EWEHfD6zw4&playsinline=1&rel=0&modestbranding=1&controls=1&enablejsapi=1" allow="autoplay;encrypted-media" allowfullscreen loading="lazy"></iframe>
 <div class="vtap" onclick="unmuteYT(this)">🔇 অডিও শুনতে ট্যাপ করুন</div>
-<div class="vlabel">৩ কেজি কম্বো আনবক্সিং</div></div><div class="vwrap"><iframe src="https://www.youtube.com/embed/qZOjwxC7BpA?autoplay=1&mute=1&loop=1&playlist=qZOjwxC7BpA&playsinline=1&rel=0&modestbranding=1&controls=0&enablejsapi=1" allow="autoplay;encrypted-media" allowfullscreen loading="lazy"></iframe>
+<div class="vlabel">৩ কেজি কম্বো আনবক্সিং</div></div><div class="vwrap"><iframe src="https://www.youtube.com/embed/qZOjwxC7BpA?autoplay=1&mute=1&loop=1&playlist=qZOjwxC7BpA&playsinline=1&rel=0&modestbranding=1&controls=1&enablejsapi=1" allow="autoplay;encrypted-media" allowfullscreen loading="lazy"></iframe>
 <div class="vtap" onclick="unmuteYT(this)">🔇 অডিও শুনতে ট্যাপ করুন</div>
-<div class="vlabel">চকলেট গুড় টেস্ট</div></div><div class="vwrap"><iframe src="https://www.youtube.com/embed/zoLImexZM-k?autoplay=1&mute=1&loop=1&playlist=zoLImexZM-k&playsinline=1&rel=0&modestbranding=1&controls=0&enablejsapi=1" allow="autoplay;encrypted-media" allowfullscreen loading="lazy"></iframe>
+<div class="vlabel">চকলেট গুড় টেস্ট</div></div><div class="vwrap"><iframe src="https://www.youtube.com/embed/zoLImexZM-k?autoplay=1&mute=1&loop=1&playlist=zoLImexZM-k&playsinline=1&rel=0&modestbranding=1&controls=1&enablejsapi=1" allow="autoplay;encrypted-media" allowfullscreen loading="lazy"></iframe>
 <div class="vtap" onclick="unmuteYT(this)">🔇 অডিও শুনতে ট্যাপ করুন</div>
 <div class="vlabel">পাটালি গুড় রিভিউ</div></div></div><button class="cbtn r" onclick="slide(this,1)">›</button></div><p style="text-align:center;color:#7a5c33">👉 পাশে টেনে আরও ভিডিও দেখুন</p></section><section class="card"><h2>🎁 ৩ কেজি কম্বোতে যা যা পাচ্ছেন</h2>
 <table><tr><td>সারাদেশে ক্যাশ অন ডেলিভারি</td><td class="free">হাতে পেয়ে টাকা</td></tr>
