@@ -9,3 +9,4 @@ database_id = "63056600-0a25-4855-9b78-93f579512ce6"
 
 # Env vars / secrets are set in Cloudflare Pages > Settings > Variables and secrets
 # (see README). Never commit real values here.
+# Git-connected Pages project: sobarbazar-gur-git
