@@ -5,9 +5,7 @@ compatibility_date = "2026-12-29"
 [[d1_databases]]
 binding = "DB"
 database_name = "sobarbazar-gur"
-database_id = "63056600-0a25-4855-9b78-93f579512ce6" # <- paste the D1 database_id from Cloudflare dashboard / wrangler d1 create
+database_id = "63056600-0a25-4855-9b78-93f579512ce6"
 
 # Env vars / secrets are set in Cloudflare Pages > Settings > Variables and secrets
 # (see README). Never commit real values here.
-#   META_PIXEL_ID, META_CAPI_TOKEN (secret), META_API_VERSION, META_TEST_EVENT_CODE (optional, remove before live)
-#   ADMIN_PASSWORD (secret), SESSION_SECRET (secret), ORDER_WEBHOOK_URL (optional)
