@@ -12,14 +12,16 @@ export function priceOrder(items) {
   // items: [{id, qty}] -> validated lines + totals, or throws Error with .status
   if (!Array.isArray(items) || !items.length) throw Object.assign(new Error('কমপক্ষে একটি পণ্য সিলেক্ট করুন'), { status: 400 });
   const lines = [];
+  const seen = new Set();
   let subtotal = 0, gurKg = 0;
   for (const it of items) {
-    const p = PRODUCTS[it && it.id];
+    const p = it && Object.hasOwn(PRODUCTS, it.id) ? PRODUCTS[it.id] : null;
     const qty = Number(it && it.qty);
-    if (!p || !Number.isInteger(qty) || qty < 1 || qty > 20)
+    if (!p || seen.has(p.id) || !Number.isInteger(qty) || qty < 1 || qty > 20)
       throw Object.assign(new Error('ভুল পণ্য বা পরিমাণ'), { status: 400 });
     if (p.id === 'combo' && qty !== 1)
       throw Object.assign(new Error('কম্বো একবারই নেওয়া যাবে'), { status: 400 });
+    seen.add(p.id);
     lines.push({ id: p.id, name: p.name, qty, unit_price: p.price, line_total: p.price * qty });
     subtotal += p.price * qty;
     gurKg += p.gurKg * qty;

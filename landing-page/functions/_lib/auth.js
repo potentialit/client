@@ -15,7 +15,7 @@ export async function isAdmin(request, env) {
   const cookie = request.headers.get('cookie') || '';
   const m = cookie.match(/(?:^|;\s*)sb_admin=([^;]+)/);
   if (!m) return false;
-  const parts = decodeURIComponent(m[1]).split('.');
+  let parts; try { parts = decodeURIComponent(m[1]).split('.'); } catch { return false; }
   if (parts.length !== 3 || parts[0] !== 'admin' || Number(parts[1]) < Date.now()) return false;
   const expected = await hmac(env.SESSION_SECRET, `admin.${parts[1]}`);
   return expected === parts[2];

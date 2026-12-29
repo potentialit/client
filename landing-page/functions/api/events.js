@@ -6,7 +6,7 @@ import { sendCapi } from '../_lib/capi.js';
 const ALLOWED = new Set(['PageView', 'ViewContent', 'AddToCart', 'InitiateCheckout', 'Contact']);
 export async function onRequestPost({ request, env }) {
   let b; try { b = await request.json(); } catch { return json({ error: 'bad json' }, 400); }
-  if (!ALLOWED.has(b.event_name) || !b.event_id) return json({ error: 'event not allowed' }, 400);
+  if (!b || !ALLOWED.has(b.event_name) || !b.event_id) return json({ error: 'event not allowed' }, 400);
   try {
     const r = await sendCapi(env, {
       event_name: b.event_name, event_id: String(b.event_id).slice(0, 100),
