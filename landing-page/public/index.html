@@ -345,14 +345,15 @@ function start(){
 }
 
 /* ---------- video reviews (Plyr + YouTube) ----------
-   All videos start muted when the page has loaded. A tap turns on the sound of that video only. */
+   Every video plays by itself, muted, while it is on screen; the ones slid out of view wait, because four
+   YouTube players at once freeze weaker phones. A tap turns on the sound of that video only. */
 function initVideos(){
   if(!window.Plyr)return;
   const all=[];
-  document.querySelectorAll('.vcard').forEach(card=>{
+  const setup=card=>{
     const wide=card.classList.contains('wide');
     // sound = the visitor asked for audio here; keepPlaying = the visitor has not paused it
-    const v={ready:false,sound:false,keepPlaying:true};let idle=0,lastTime=-1,played=0;
+    const v={ready:false,sound:false,keepPlaying:true,visible:false};let idle=0,lastTime=-1,played=0;
     const stop=Number(card.dataset.stop)||Infinity;
     const player=v.player=new Plyr(card.querySelector('.vplayer'),{
       controls:['play-large','play','progress','mute','fullscreen'],iconUrl:'https://cdn.jsdelivr.net/npm/plyr@3.8.5/dist/plyr.svg',
@@ -370,7 +371,13 @@ function initVideos(){
       if(wasPlaying)setTimeout(()=>{if(v.sound&&v.keepPlaying&&player.embed.getPlayerState()!==1&&player.embed.getPlayerState()!==3)card.classList.add('native')},2500);
     };
     card.querySelector('.vsound').addEventListener('click',listen);
-    player.on('ready',()=>{v.ready=true;player.muted=true;player.play();if(v.sound)listen()});
+    player.on('ready',()=>{v.ready=true;player.muted=true;if(v.visible)player.play();if(v.sound)listen()});
+    v.show=on=>{
+      if(v.visible===on)return;
+      v.visible=on;
+      if(on){if(v.ready&&v.keepPlaying)player.play();return}
+      v.keepPlaying=true;v.setSound(false);card.classList.remove('native','live');
+    };
     player.on('statechange',()=>{if(v.ready&&!v.sound)player.embed.mute()});
     player.on('volumechange',()=>{if(v.ready&&v.sound===player.muted)player.muted?v.setSound(false):listen()});
     player.elements.container.addEventListener('click',()=>setTimeout(()=>{v.keepPlaying=!player.paused},200));
@@ -381,6 +388,7 @@ function initVideos(){
       const yt=player.embed;if(!v.ready||!yt||!yt.getPlayerState)return;
       const state=yt.getPlayerState(),t=yt.getCurrentTime()||0,d=yt.getDuration()||0;
       played=state===1?played+1:state===3?played:0;
+      if(!v.visible){if(state===1)yt.pauseVideo();card.classList.add('fresh');card.classList.remove('live');idle=played=0;return}
       card.classList.toggle('fresh',played<12);
       if(state===1&&t>.4)card.classList.add('live');
       if(card.classList.contains('native')||!v.keepPlaying){idle=0;return}
@@ -392,7 +400,16 @@ function initVideos(){
       else if(idle%12===0&&state!==3||state===2&&idle===2){yt.playVideo();played=0}
     },500);
     all.push(v);
-  });
+    return v;
+  };
+  const cards=[...document.querySelectorAll('.vcard')],players=new Map();
+  const get=card=>{if(!players.has(card))players.set(card,setup(card));return players.get(card)};
+  if(!window.IntersectionObserver){cards.forEach(c=>get(c).show(true));return}
+  const near=new IntersectionObserver(list=>list.forEach(e=>{if(e.isIntersecting){get(e.target);near.unobserve(e.target)}}),{rootMargin:'400px 0px'});
+  const seen=new IntersectionObserver(list=>list.forEach(e=>{
+    const on=e.intersectionRatio>=.5;if(on||players.has(e.target))get(e.target).show(on);
+  }),{threshold:[0,.5]});
+  cards.forEach(c=>{near.observe(c);seen.observe(c)});
 }
 /* ---------- order submit ---------- */
 ['nm','ph','ad'].forEach(id=>$(id).addEventListener('focus',()=>{
