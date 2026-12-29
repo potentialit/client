@@ -1,0 +1,13 @@
+name = "sobarbazar-gur"
+pages_build_output_dir = "public"
+compatibility_date = "2026-12-29"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sobarbazar-gur"
+database_id = "REPLACE_ME" # <- paste the D1 database_id from Cloudflare dashboard / wrangler d1 create
+
+# Env vars / secrets are set in Cloudflare Pages > Settings > Variables and secrets
+# (see README). Never commit real values here.
+#   META_PIXEL_ID, META_CAPI_TOKEN (secret), META_API_VERSION, META_TEST_EVENT_CODE (optional, remove before live)
+#   ADMIN_PASSWORD (secret), SESSION_SECRET (secret), ORDER_WEBHOOK_URL (optional)
