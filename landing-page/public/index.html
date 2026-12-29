@@ -391,6 +391,7 @@ function initVideos(){
       if(!v.visible){if(state===1)yt.pauseVideo();card.classList.add('fresh');card.classList.remove('live');idle=played=0;return}
       card.classList.toggle('fresh',played<12);
       if(state===1&&t>.4)card.classList.add('live');
+      if(state===1)card.classList.remove('native'); // it plays after all (slow connection, or tapped inside YouTube)
       if(card.classList.contains('native')||!v.keepPlaying){idle=0;return}
       if(d>2&&t>Math.min(stop,d-1.2)){card.classList.add('fresh');yt.seekTo(0,true);idle=played=0;return} // loop before YouTube's end screen appears
       idle=t===lastTime?idle+1:0;lastTime=t;
