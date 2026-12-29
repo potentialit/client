@@ -65,13 +65,14 @@ button{width:100%;background:linear-gradient(90deg,#15803d,#16a34a);box-shadow:0
 .vbox .plyr--paused .plyr__poster{display:block!important;opacity:1} /* on pause: our photo, not YouTube's suggestions */
 .vbox iframe{height:calc(100% + 200px)!important;top:-100px!important} /* pushes YouTube's own title/logo bars outside the frame */
 .vsound{position:absolute;inset:0;z-index:5;width:100%;padding:0;border-radius:0;background:none;box-shadow:none}
-.vsound span{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:7px;max-width:calc(100% - 20px);background:#000a;border:1px solid #ffffff40;border-radius:99px;padding:7px 13px;font-size:14px;line-height:1.25;text-align:left}
+.vsound span{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:7px;max-width:calc(100% - 20px);background:#000a;border:1px solid #ffffff40;border-radius:99px;padding:10px 14px;font-size:14px;line-height:1.25;text-align:left}
 .vsound svg{flex:none;width:18px;height:18px}
 .vsound:focus-visible{outline:3px solid #f59e0b;outline-offset:-3px}
 .vdot{position:absolute;left:50%;top:50%;z-index:4;display:grid;place-items:center;width:68px;height:68px;margin:-34px;border-radius:50%;background:#ea580c;color:#fff;box-shadow:0 6px 18px #0005;pointer-events:none;opacity:0;transition:opacity .35s}
-.vdot svg{width:30px;height:30px}.vdot .on,.sound .vdot .off{display:none}.sound .vdot .on{display:block}
+.vdot svg{width:30px;height:30px}.vdot .on,.vdot .go,.sound .vdot .off,.idle .vdot .off,.idle .vdot .on{display:none}.sound .vdot .on{display:block}
 .vcard.fresh .vdot{opacity:1;transition:none} /* covers YouTube's own play/pause icon for the first seconds */
-.vcard.native .vdot,.vbox:has(.plyr--paused) .vdot{display:none}
+.vcard.native .vdot,.vcard:not(.idle) .vbox:has(.plyr--paused) .vdot{display:none}
+.vcard.idle .vdot{opacity:1}.idle .vdot .go{display:block;width:38px;height:38px}
 .vcard.sound .vsound,.vcard.native .vsound{display:none}
 .vcard.native .plyr__poster,.vcard.native .plyr__controls{display:none}.vcard.native .plyr__video-wrapper iframe{pointer-events:auto}
 .vcard:not(.wide) .plyr__progress__container{display:none}
@@ -313,9 +314,9 @@ function applyConfig(){
 function renderVideos(){
   $('videos').hidden=!CFG.videos.length;
   const icon=on=>'<svg'+(on===null?'':' class="'+(on?'on':'off')+'"')+' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="'+(on?'M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13':'m16 9 6 6m0-6-6 6')+'"/></svg>';
-  $('vtrack').innerHTML=CFG.videos.map(v=>'<div class="vcard fresh '+(v.shape==='wide'?'wide':'')+'" data-id="'+v.yt+'" data-stop="'+(v.stop||'')+'"><div class="vbox">'+
+  $('vtrack').innerHTML=CFG.videos.map((v,i)=>'<div class="vcard fresh '+(v.shape==='wide'?'wide':'')+(i?' idle':'')+'" data-id="'+v.yt+'" data-stop="'+(v.stop||'')+'"><div class="vbox">'+
     '<img src="https://i.ytimg.com/vi/'+v.yt+'/maxresdefault.jpg" alt="">'+
-    '<div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="'+v.yt+'"></div><i class="vdot">'+icon(false)+icon(true)+'</i>'+
+    '<div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="'+v.yt+'"></div><i class="vdot">'+icon(false)+icon(true)+'<svg class="go" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i>'+
     '<button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: '+esc(v.title)+'"><span>'+icon(null)+(v.shape==='wide'?'অডিও শুনতে ট্যাপ করুন':'অডিও শুনুন')+'</span></button></div>'+
     '<p class="vcap">'+esc(v.title)+'<small>'+esc(v.subtitle)+'</small></p></div>').join('');
   $('vtrack').querySelectorAll('.vbox>img').forEach(i=>i.addEventListener('error',()=>{i.src=i.src.replace('maxresdefault','hqdefault')},{once:true}));
@@ -345,41 +346,49 @@ function start(){
 }
 
 /* ---------- video reviews (Plyr + YouTube) ----------
-   Every video plays by itself, muted, while it is on screen; the ones slid out of view wait, because four
-   YouTube players at once freeze weaker phones. A tap turns on the sound of that video only. */
+   Only the first video plays by itself, muted. The others wait behind their photo: a tap on the play icon plays
+   one muted, a tap on "অডিও শুনুন" plays it with sound. One video plays at a time, and only while on screen. */
 function initVideos(){
   if(!window.Plyr)return;
   const all=[];
   const setup=card=>{
     const wide=card.classList.contains('wide');
     // sound = the visitor asked for audio here; keepPlaying = the visitor has not paused it
-    const v={ready:false,sound:false,keepPlaying:true,visible:false};let idle=0,lastTime=-1,played=0;
+    const first=card===cards[0];
+    const v={ready:false,sound:false,keepPlaying:first,visible:false};let idle=0,lastTime=-1,played=0;
     const stop=Number(card.dataset.stop)||Infinity;
     const player=v.player=new Plyr(card.querySelector('.vplayer'),{
       controls:['play-large','play','progress','mute','fullscreen'],iconUrl:'https://cdn.jsdelivr.net/npm/plyr@3.8.5/dist/plyr.svg',
-      ratio:wide?'16:9':'3:4',autoplay:true,muted:true,storage:{enabled:false},keyboard:{focused:false,global:false},
+      ratio:wide?'16:9':'3:4',autoplay:first,muted:true,storage:{enabled:false},keyboard:{focused:false,global:false},
       youtube:{rel:0,playsinline:1,iv_load_policy:3,modestbranding:1}});
     v.setSound=on=>{v.sound=on;card.classList.toggle('sound',on);if(v.ready&&player.muted===on)player.muted=!on};
-    const listen=()=>{
-      all.forEach(o=>{if(o!==v)o.setSound(false)});
-      v.keepPlaying=true;v.setSound(true);
-      if(!v.ready)return;
-      const wasPlaying=player.embed.getPlayerState()===1;
-      player.play();
-      // Some phones stop the video when sound is switched on from outside YouTube's frame:
-      // then let the next tap go straight to YouTube.
-      if(wasPlaying)setTimeout(()=>{if(v.sound&&v.keepPlaying&&player.embed.getPlayerState()!==1&&player.embed.getPlayerState()!==3)card.classList.add('native')},2500);
+    v.stop=()=>{ // back to the photo with a play icon
+      v.keepPlaying=false;v.setSound(false);card.classList.remove('live','native');card.classList.add('idle');
+      if(v.ready&&player.embed.getPlayerState()===1)player.pause();
     };
-    card.querySelector('.vsound').addEventListener('click',listen);
-    player.on('ready',()=>{v.ready=true;player.muted=true;if(v.visible)player.play();if(v.sound)listen()});
+    v.start=sound=>{
+      all.forEach(o=>{if(o!==v)o.stop()});
+      card.classList.remove('idle');
+      v.keepPlaying=true;v.setSound(sound);
+      if(!v.ready)return;
+      player.play();
+      // Some phones refuse to play with sound when the tap was outside YouTube's frame:
+      // then let the next tap go straight to YouTube.
+      if(sound)setTimeout(()=>{if(v.sound&&v.keepPlaying&&![1,3].includes(player.embed.getPlayerState()))card.classList.add('native')},3500);
+    };
+    card.querySelector('.vsound').addEventListener('click',e=>{
+      v.start(!card.classList.contains('idle')||!!e.target.closest('span')||e.detail===0); // detail 0 = keyboard / screen reader
+      card.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+    });
+    player.on('ready',()=>{v.ready=true;player.muted=true;if(v.sound)v.start(true);else if(v.visible&&v.keepPlaying)player.play()});
     v.show=on=>{
       if(v.visible===on)return;
       v.visible=on;
-      if(on){if(v.ready&&v.keepPlaying)player.play();return}
-      v.keepPlaying=true;v.setSound(false);card.classList.remove('native','live');
+      if(!on)v.stop();
+      else if(first&&!all.some(o=>o.keepPlaying&&o.visible&&o!==v)){v.keepPlaying=true;card.classList.remove('idle');if(v.ready)player.play()}
     };
     player.on('statechange',()=>{if(v.ready&&!v.sound)player.embed.mute()});
-    player.on('volumechange',()=>{if(v.ready&&v.sound===player.muted)player.muted?v.setSound(false):listen()});
+    player.on('volumechange',()=>{if(v.ready&&v.sound&&player.muted)v.setSound(false)});
     player.elements.container.addEventListener('click',()=>setTimeout(()=>{v.keepPlaying=!player.paused},200));
     // YouTube can restore a visitor's old volume setting by itself: mute again at once.
     setInterval(()=>{if(v.ready&&!v.sound&&player.embed.isMuted&&!player.embed.isMuted())player.embed.mute()},150);
@@ -388,7 +397,7 @@ function initVideos(){
       const yt=player.embed;if(!v.ready||!yt||!yt.getPlayerState)return;
       const state=yt.getPlayerState(),t=yt.getCurrentTime()||0,d=yt.getDuration()||0;
       played=state===1?played+1:state===3?played:0;
-      if(!v.visible){if(state===1)yt.pauseVideo();card.classList.add('fresh');card.classList.remove('live');idle=played=0;return}
+      if(!v.visible||card.classList.contains('idle')){if(state===1)yt.pauseVideo();card.classList.add('fresh');card.classList.remove('live');idle=played=0;return}
       card.classList.toggle('fresh',played<12);
       if(state===1&&t>.4)card.classList.add('live');
       if(state===1)card.classList.remove('native'); // it plays after all (slow connection, or tapped inside YouTube)
@@ -405,7 +414,7 @@ function initVideos(){
   };
   const cards=[...document.querySelectorAll('.vcard')],players=new Map();
   const get=card=>{if(!players.has(card))players.set(card,setup(card));return players.get(card)};
-  if(!window.IntersectionObserver){cards.forEach(c=>get(c).show(true));return}
+  if(!window.IntersectionObserver){cards.forEach(c=>get(c).visible=true);return}
   const near=new IntersectionObserver(list=>list.forEach(e=>{if(e.isIntersecting){get(e.target);near.unobserve(e.target)}}),{rootMargin:'400px 0px'});
   const seen=new IntersectionObserver(list=>list.forEach(e=>{
     const on=e.intersectionRatio>=.5;if(on||players.has(e.target))get(e.target).show(on);
