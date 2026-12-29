@@ -49,14 +49,16 @@ Pages project `sobarbazar-gur` → Settings:
 
   | Name | Type | Value |
   |---|---|---|
-  | `META_PIXEL_ID` | Text | SobarBazar Pixel/Dataset ID (from owner) |
+  | `META_PIXEL_ID` | Secret | SobarBazar Pixel/Dataset ID (from owner) |
   | `META_CAPI_TOKEN` | Secret | Conversions API access token (from owner) |
-  | `META_API_VERSION` | Text | `v21.0` |
-  | `META_TEST_EVENT_CODE` | Text | optional, only while testing — **remove before going live** |
+  | `META_API_VERSION` | Secret | optional, default `v26.0` (Meta removes v21.0 on 21 Jan 2027) |
+  | `META_TEST_EVENT_CODE` | Secret | optional, only while testing — **remove before going live** |
   | `ADMIN_PASSWORD` | Secret | password for `/admin` login with SobarBazar email (owner sets; `ADMIN_EMAIL` = SobarBazar mail) |
   | `SESSION_SECRET` | Secret | any long random string |
   | `ORDER_WEBHOOK_URL` | Secret | WhatsApp order alert: set WhatsApp Cloud API vars below, or webhook relay; admin also has wa.me buttons |
 
+  Add every value as type **Secret**. This project has a `wrangler.toml`, so Cloudflare takes
+  plain Text variables from that file only and does not let you edit them in the dashboard.
 - After adding bindings/vars: Deployments → Retry deployment (or push a commit).
 
 ### 5. Custom domain

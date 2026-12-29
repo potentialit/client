@@ -41,18 +41,21 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 async function login(){
   const r=await fetch('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},
     body:JSON.stringify({email:$('em').value,password:$('pw').value})});
-  if(!r.ok){$('loginErr').textContent=(await r.json()).error||'Login failed';return}
-  $('loginBox').style.display='none';$('app').style.display='block';load();
+  if(!r.ok){$('loginErr').textContent=(await r.json().catch(()=>({}))).error||'Login failed';return}
+  load();
 }
 function qs(){const p=new URLSearchParams({q:$('q').value,status:$('status').value,from:$('from').value,to:$('to').value});return p}
 async function load(){
   const r=await fetch('/api/admin/orders?'+qs());
   if(r.status===401){$('loginBox').style.display='block';$('app').style.display='none';return}
-  const {orders}=await r.json();
-  $('count').textContent='মোট অর্ডার: '+orders.length;
+  $('loginBox').style.display='none';$('app').style.display='block';
+  if(!r.ok){$('count').textContent='অর্ডার লোড হয়নি — আবার চেষ্টা করুন';return}
+  const {orders,total}=await r.json();
+  $('count').textContent='মোট অর্ডার: '+total+(total>orders.length?' (সর্বশেষ '+orders.length+'টি দেখানো হচ্ছে)':'');
   $('list').innerHTML=orders.map(card).join('')||'<p>কোনো অর্ডার নেই</p>';
 }
 function exportCsv(){location.href='/api/admin/orders?format=csv&'+qs()}
+const bdTime=s=>{const d=new Date(s);return isNaN(d)?s:d.toLocaleString('en-GB',{timeZone:'Asia/Dhaka',dateStyle:'medium',timeStyle:'short'})};
 function card(o){
   let items=[];try{items=JSON.parse(o.items_json)}catch(e){}
   const itemText=items.map(i=>esc(i.name)+' × '+i.qty+' = ৳'+i.line_total).join('<br>');
@@ -60,42 +63,45 @@ function card(o){
     ?'<span class="badge ok">Purchase: Sent ✓</span>'
     :o.purchase_status==='Failed'
     ?'<span class="badge warn">Purchase: Failed</span> <button onclick="retryPurchase(\''+o.id+'\')">Retry</button>'
+    :o.purchase_status==='Sending'
+    ?'<span class="badge">Purchase: পাঠানো হচ্ছে…</span> <button onclick="retryPurchase(\''+o.id+'\')">Retry</button>'
     :'<span class="badge">Purchase: পাঠানো হয়নি</span>';
   const locked=o.purchase_status==='Sent';
+  const confirmed=locked||o.status==='Confirmed'||(o.confirmed_at&&['Shipped','Delivered'].includes(o.status));
   return `<div class="card">
    <div class="row"><b>${esc(o.id)}</b><span class="badge">${esc(o.status)}</span>
    ${o.repeat_24h?'<span class="badge warn">⚠ ২৪ ঘণ্টায় আবার অর্ডার</span>':''}</div>
    <p><b>${esc(o.name)}</b> · ${esc(o.phone)}<br><small>${esc(o.address)}</small><br>
-   <small>${esc(o.created_at)} ${o.utm_campaign?'· Campaign: '+esc(o.utm_campaign):''}</small></p>
-   <p>${itemText}<br>Subtotal ৳${o.subtotal} + Delivery ৳${o.delivery_charge} = <b>৳${o.total}</b></p>
+   <small>${esc(bdTime(o.created_at))} ${o.utm_campaign?'· Campaign: '+esc(o.utm_campaign):''}</small></p>
+   <p>${itemText}<br>Subtotal ৳${o.subtotal} + Delivery ৳${o.delivery_charge} ${o.subtotal+o.delivery_charge===o.total?'=':'→ বদলানো Total'} <b>৳${o.total}</b></p>
    <div class="row">
      <a class="call" href="tel:${esc(o.phone)}">📞 কল করুন</a>
-     <label class="switch"><input type="checkbox" ${o.status==='Confirmed'||locked?'checked':''}
+     <label class="switch"><input type="checkbox" ${confirmed?'checked':''}
        ${locked?'disabled':''} onchange="confirmToggle(this,'${o.id}')"> Confirm</label>
      ${purchase}
    </div>
    <div class="row" style="margin-top:10px">
      <select onchange="setStatus('${o.id}',this.value)">
        ${['New','Shipped','Delivered','Returned','Cancelled'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}
-       ${o.status==='Confirmed'?'<option selected>Confirmed</option>':''}
+       ${o.status==='Confirmed'||locked?`<option ${o.status==='Confirmed'?'selected':''}>Confirmed</option>`:''}
      </select>
      <span>Total ৳ <input id="t-${o.id}" type="number" value="${o.total}" style="width:110px" ${locked?'disabled':''}>
      <button class="ghost" onclick="saveTotal('${o.id}')">Save</button></span>
    </div>
    <div class="row" style="margin-top:8px"><input id="n-${o.id}" placeholder="নোট" value="${esc(o.note||'')}" style="flex:1">
    <button class="ghost" onclick="saveNote('${o.id}')">নোট Save</button></div>
-   ${o.confirmed_at?`<small>Confirmed: ${esc(o.confirmed_by||'admin')} · ${esc(o.confirmed_at)}</small>`:''}
+   ${o.confirmed_at?`<small>Confirmed: ${esc(o.confirmed_by||'admin')} · ${esc(bdTime(o.confirmed_at))}</small>`:''}
   </div>`;
 }
 async function patch(id,body){
   const r=await fetch('/api/admin/orders/'+id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
-  if(!r.ok)alert((await r.json()).error||'Failed'); load();
+  if(!r.ok)alert((await r.json().catch(()=>({}))).error||'Failed'); load();
 }
 const setStatus=(id,status)=>patch(id,{status});
-const saveTotal=id=>patch(id,{total:Number($('t-'+id).value)});
+const saveTotal=id=>patch(id,{total:$('t-'+id).value});
 const saveNote=id=>patch(id,{note:$('n-'+id).value});
 async function confirmToggle(el,id){
-  if(!el.checked){el.checked=true;alert('Confirm একবার ON হলে OFF করা যায় না — Meta Purchase ইতিমধ্যে পাঠানো হয়েছে।');return}
+  if(!el.checked){el.checked=true;alert('Confirm একবার ON হলে OFF করা যায় না। অর্ডার বাতিল হলে স্ট্যাটাস Cancelled করুন।');return}
   if(!confirm('Confirm order and send Purchase to Meta?')){el.checked=false;return}
   el.disabled=true;
   const r=await fetch('/api/admin/orders/'+id+'/confirm',{method:'POST'});
@@ -108,6 +114,7 @@ async function retryPurchase(id){
   const r=await fetch('/api/admin/orders/'+id+'/retry-purchase',{method:'POST'});
   const d=await r.json().catch(()=>({}));
   if(!r.ok)alert(d.error||'Retry failed');
+  else if(d.purchase_status==='Sending')alert('এখনো পাঠানো হচ্ছে — ২ মিনিট পর আবার চেষ্টা করুন।');
   else if(d.purchase_status==='Failed')alert('আবারও Failed — Pixel ID / CAPI token চেক করুন।');
   load();
 }

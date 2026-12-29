@@ -3,11 +3,16 @@ import { sendCapi } from './capi.js';
 // Sends the Meta Purchase for a confirmed order exactly once.
 // Atomic claim: only one caller can move purchase_status NULL/Failed -> Sending,
 // so double-clicks / refresh / parallel retries cannot send a second Purchase.
+// The claim time is kept in purchase_capi_response ('sending:<ISO>'). If the worker dies
+// mid-send, the claim can be taken over after 2 minutes (same event_id, so Meta deduplicates).
+const STALE_MS = 2 * 60 * 1000;
 export async function sendPurchaseOnce(env, orderId) {
+  const now0 = Date.now();
   const claim = await env.DB.prepare(
-    `UPDATE orders SET purchase_status='Sending'
-     WHERE id=? AND purchase_sent_at IS NULL AND (purchase_status IS NULL OR purchase_status='Failed')`
-  ).bind(orderId).run();
+    `UPDATE orders SET purchase_status='Sending', purchase_capi_response=?
+     WHERE id=? AND purchase_sent_at IS NULL AND (purchase_status IS NULL OR purchase_status='Failed'
+       OR (purchase_status='Sending' AND (purchase_capi_response NOT LIKE 'sending:%' OR purchase_capi_response<?)))`
+  ).bind('sending:' + new Date(now0).toISOString(), orderId, 'sending:' + new Date(now0 - STALE_MS).toISOString()).run();
   if (!claim.meta || claim.meta.changes !== 1) {
     const o = await env.DB.prepare('SELECT purchase_status, purchase_sent_at FROM orders WHERE id=?').bind(orderId).first();
     return { already: true, purchase_status: o && o.purchase_status, purchase_sent_at: o && o.purchase_sent_at };
