@@ -1,3 +1,4 @@
 import { json } from '../_lib/catalog.js';
-// Public config for the page. Pixel ID is public; the CAPI token never leaves the server.
-export const onRequestGet = ({ env }) => json({ pixel_id: env.META_PIXEL_ID || null });
+import { publicConfig } from '../_lib/settings.js';
+// Current products, prices, videos and Pixel ID, plus a fresh form token. Used when the page needs them again.
+export const onRequestGet = async ({ env }) => json(await publicConfig(env), 200, { 'cache-control': 'no-store' });

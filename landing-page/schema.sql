@@ -31,4 +31,10 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   ip TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+-- Products, prices, delivery charges and videos edited in /admin (also created by the first save).
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_rate_ip_time ON rate_limits(ip, created_at);

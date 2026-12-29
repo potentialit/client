@@ -18,6 +18,8 @@ body{background:linear-gradient(180deg,#fff3dd,#fffaf0 40%,#fdf6e9);color:#2b1a0
 .bar{background:linear-gradient(90deg,#4a2408,#8a4b12,#4a2408);color:#fff;text-align:center;padding:10px;font-weight:700}
 .wrap{max-width:760px;margin:auto;padding:16px}
 .hero{text-align:center;padding:34px 18px;background:linear-gradient(160deg,#5c2e0a,#8a4b12 55%,#b96a1b);border-radius:20px;color:#fff;margin-top:14px;box-shadow:0 8px 24px #8a4b1240}
+.hero h1,.hero p{white-space:pre-line}
+.hero .photo{display:block;width:auto;height:auto;max-width:100%;max-height:min(460px,75vh);margin:12px auto;border-radius:14px}
 .hero h1{font-size:34px;line-height:1.3;color:#fff}
 .stars{color:#e8910c;font-size:20px;margin:8px}
 .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px}
@@ -30,14 +32,28 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
 .pkg.sel{border-color:#ea580c;background:linear-gradient(180deg,#fff7e8,#ffedd5);box-shadow:0 4px 12px #ea580c22}
 .price{font-size:22px;font-weight:800;color:#6b3410}
 .free{color:#1a7f37;font-weight:700}
-input,textarea{width:100%;padding:13px;border:1px solid #d9c49a;border-radius:10px;margin:6px 0;font-size:16px;background:#fff;color:#2b1a08}
+.qbtn{flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:#ea580c;font-size:20px}.qbtn.minus{background:#8a4b12}
+.qty{display:flex;align-items:center;gap:8px;flex:none}.qty b{min-width:52px;text-align:center}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px}.pick{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+@media(max-width:479px){.item{flex-wrap:wrap}.item .pick{flex:1 1 100%}.item .qty{margin-left:auto}}
+.offerbar{background:linear-gradient(90deg,#b45309,#ea580c);color:#fff;text-align:center;font-weight:800;font-size:18px;padding:14px 10px;border-radius:14px;margin-bottom:12px;box-shadow:0 4px 14px #ea580c55}
+.offerbar:empty{display:none}
+.limit{background:#fff7e8;border:2px solid #ea580c;border-radius:12px;padding:16px;margin-top:14px;text-align:center}
+input,textarea,select{width:100%;padding:13px;border:1px solid #d9c49a;border-radius:10px;margin:6px 0;font-size:16px;background:#fff;color:#2b1a08}
 button{width:100%;background:linear-gradient(90deg,#15803d,#16a34a);box-shadow:0 6px 16px #16a34a44;color:#fff;border:0;padding:16px;border-radius:12px;font-size:19px;font-weight:800;cursor:pointer}
 .faq p{margin:10px 0}.foot{text-align:center;padding:24px;background:#4a2408;color:#f5deb8;border-radius:16px 16px 0 0;font-size:14px}
 .vhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:14px}
 .vhead h2{margin:0;line-height:1.3}.vhead small{color:#b45309;font-weight:700}
-.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}
-.vcard{min-width:0}.vcard.wide{grid-column:1/-1}
-@media(min-width:640px){.vcard.wide{grid-column:auto}}
+.vcar{position:relative}
+.vtrack{display:flex;align-items:center;gap:12px;margin:0 -20px;padding:4px 20px 14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.vtrack::-webkit-scrollbar{display:none}
+.vcard{flex:0 0 54%;min-width:0;scroll-snap-align:center}.vcard.wide{flex-basis:90%}
+.vnav{display:flex;align-items:center;justify-content:center;gap:14px}
+.vnav button{flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:#ea580c;box-shadow:0 4px 12px #ea580c44;font-size:30px;line-height:1}
+.vdots{display:flex;gap:4px}.vdots button{width:22px;height:32px;background:none;box-shadow:none}
+.vdots button::before{content:"";display:block;width:9px;height:9px;margin:auto;border-radius:9px;background:#e3c79a;transition:width .2s}
+.vdots button[aria-current=true]::before{width:20px;background:#ea580c}
+@media(min-width:640px){.vcard{flex-basis:31%}.vcard.wide{flex-basis:64%}}
 .vbox{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#2b1a08;box-shadow:0 8px 22px #4a240833;--plyr-color-main:#ea580c}
 .wide .vbox{aspect-ratio:16/9}
 .vbox>img{position:absolute;inset:0;z-index:4;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .4s}
@@ -64,7 +80,7 @@ button{width:100%;background:linear-gradient(90deg,#15803d,#16a34a);box-shadow:0
 .sticky{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#fff;padding:10px;box-shadow:0 -2px 10px #0002}
 .sticky a{display:block;background:linear-gradient(90deg,#f59e0b,#ea580c);color:#fff;text-align:center;padding:14px;border-radius:10px;font-weight:800;text-decoration:none}
 body{padding-bottom:80px}
-.chk{width:28px;height:28px;min-width:28px;margin-top:4px;accent-color:#ea580c}
+input.chk{width:28px;height:28px;min-width:28px;margin-top:4px;accent-color:#ea580c}
 .pkg label,.pkg>div:first-child{min-height:44px}
 .field label{display:block;font-weight:700;margin-top:12px}
 .err{color:#b91c1c;font-size:14px;font-weight:700;min-height:20px}
@@ -73,38 +89,18 @@ button:disabled{opacity:.6}
 </style></head><body>
 
 <div class="wrap">
-<div style="background:linear-gradient(90deg,#b45309,#ea580c);color:#fff;text-align:center;font-weight:800;font-size:18px;padding:14px 10px;border-radius:14px;margin-bottom:12px;box-shadow:0 4px 14px #ea580c55">🎁 ৩ কেজিতে ফ্রি ডেলিভারি + পিঠার চাল</div><section class="hero">
-<h1>শীতের খাঁটি খেজুরের গুড়<br>সরাসরি রাজশাহী থেকে</h1>
-<p>ফিটকিরি নেই · ইউরিয়া নেই · হাইড্রোস নেই · বাড়তি চিনি বা ময়দা নেই</p>
+<div class="offerbar" id="banner"></div><section class="hero">
+<h1 id="heroTitle">শীতের খাঁটি খেজুরের গুড়
+সরাসরি রাজশাহী থেকে</h1>
+<p id="heroSub">ফিটকিরি নেই · ইউরিয়া নেই · হাইড্রোস নেই · বাড়তি চিনি বা ময়দা নেই</p>
 <div class="badges"><span>✅ হাতে পেয়ে টাকা</span><span>✅ ভেজালে টাকা ফেরত</span><span>✅ সারা দেশে ডেলিভারি</span></div>
-<img src="https://cdn.sohozpro.com/5235a6f4-e7d3-46eb-bf95-31c6ca0c8203/1798096034273-30c3dfec.webp" alt="রাজশাহীর খাঁটি খেজুরের গুড়" style="width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:14px;margin:12px 0;display:block"><a class="cta" href="#order">অর্ডার করুন — ৩ কেজি কম্বো ১,৪৯০ টাকা</a>
+<img id="heroImg" class="photo" src="https://cdn.sohozpro.com/5235a6f4-e7d3-46eb-bf95-31c6ca0c8203/1798096034273-30c3dfec.webp" alt="রাজশাহীর খাঁটি খেজুরের গুড়"><a class="cta" href="#order" id="heroCta">অর্ডার করুন</a>
 </section>
 
-<section class="card"><div class="vhead"><h2>ভিডিও রিভিউ</h2><small>যারা খেয়েছেন</small></div>
-<div class="vgrid">
-<!-- data-stop: YouTube end-screen cards start here (second), so loop before them. Remove it if the end screen is removed in YouTube Studio. -->
-<div class="vcard wide fresh" data-stop="30" data-id="KcNy4WznWbQ"><div class="vbox"><img src="https://i.ytimg.com/vi/KcNy4WznWbQ/maxresdefault.jpg" alt="">
-<div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="KcNy4WznWbQ"></div>
-<i class="vdot"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></i>
-<button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: তামজিদ হাসান"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>অডিও শুনতে ট্যাপ করুন</span></button></div>
-<p class="vcap">তামজিদ হাসান<small>জনপ্রিয় ইসলামী কণ্ঠশিল্পী</small></p></div>
-<div class="vcard wide fresh" data-id="9EWEHfD6zw4"><div class="vbox"><img src="https://i.ytimg.com/vi/9EWEHfD6zw4/maxresdefault.jpg" alt="">
-<div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="9EWEHfD6zw4"></div>
-<i class="vdot"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></i>
-<button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: মহিউদ্দিন খান"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>অডিও শুনতে ট্যাপ করুন</span></button></div>
-<p class="vcap">মহিউদ্দিন খান<small>আমাদের গুড় খেয়ে মুগ্ধ</small></p></div>
-<div class="vcard fresh" data-id="qZOjwxC7BpA"><div class="vbox"><img src="https://i.ytimg.com/vi/qZOjwxC7BpA/maxresdefault.jpg" alt="">
-<div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="qZOjwxC7BpA"></div>
-<i class="vdot"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></i>
-<button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: গুড় নিয়ে কাড়াকাড়ি"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>অডিও শুনুন</span></button></div>
-<p class="vcap">গুড় নিয়ে কাড়াকাড়ি<small>এত স্বাদ যে সবাই একসাথে</small></p></div>
-<div class="vcard fresh" data-id="zoLImexZM-k"><div class="vbox"><img src="https://i.ytimg.com/vi/zoLImexZM-k/maxresdefault.jpg" alt="">
-<div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="zoLImexZM-k"></div>
-<i class="vdot"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></i>
-<button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: সবারবাজার পরিবার"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>অডিও শুনুন</span></button></div>
-<p class="vcap">সবারবাজার পরিবার<small>একসাথে গুড় খাওয়ার আনন্দ</small></p></div>
-</div></section>
-<section class="card"><h2>🎁 ৩ কেজি কম্বোতে যা যা পাচ্ছেন</h2>
+<section class="card" id="videos"><div class="vhead"><h2>ভিডিও রিভিউ</h2><small>যারা খেয়েছেন</small></div>
+<div class="vcar"><div class="vtrack" id="vtrack"></div>
+<div class="vnav"><button type="button" id="vprev" aria-label="আগের ভিডিও">‹</button><div class="vdots" id="vdots"></div><button type="button" id="vnext" aria-label="পরের ভিডিও">›</button></div></div></section>
+<section class="card" id="comboInfo"><h2>🎁 ৩ কেজি কম্বোতে যা যা পাচ্ছেন</h2>
 <table><tr><td>সারাদেশে ক্যাশ অন ডেলিভারি</td><td class="free">হাতে পেয়ে টাকা</td></tr>
 <tr><td>ঝোলা + পাটালি + চকলেট — ৩ ধরনের গুড় একসাথে</td><td class="free">এক প্যাকেজে</td></tr></table></section>
 
@@ -121,40 +117,12 @@ button:disabled{opacity:.6}
 
 <section class="card" id="order"><h2>আপনার গুড় বাছুন</h2>
 <p style="margin-bottom:12px">কম্বো নিতে পারেন, আবার কম্বো বাদ দিয়ে পছন্দের গুড় যত কেজি ইচ্ছা নিজে সাজিয়েও নিতে পারেন।</p>
-<div class="pkg sel" id="comboBox"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer">
-<input type="checkbox" id="combo" checked class="chk">
-<span><b>⭐ ৩ কেজি কম্বো</b> — ঝোলা ১কেজি + পাটালি ১কেজি + চকলেট ১কেজি<br>
-<span class="price">৳১,৪৯০</span> <s>৳১,৫৪৭</s><br><small>তিন ধরনের স্বাদ একসাথে — সবচেয়ে বেশি বিক্রিত</small><br><small class="free">🎁 ফ্রি ডেলিভারি + পিঠার চাল</small></span></label></div>
-<div id="items"><div class="pkg" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-jhola" class="chk"><span><b>নলেন ঝোলা গুড়</b><br><small>রুটি, পায়েস, পিঠায় সেরা</small><br><span class="price">৳৪৯৯</span> / কেজি</span></div>
-<div style="display:flex;align-items:center;gap:8px">
-<button type="button" onclick="ch('jhola',-1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#8a4b12;font-size:20px">−</button>
-<b id="q-jhola" style="min-width:52px;text-align:center">১ কেজি</b>
-<button type="button" onclick="ch('jhola',1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#ea580c;font-size:20px">+</button>
-</div></div><div class="pkg" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-patali" class="chk"><span><b>পাটালি গুড়</b><br><small>সরাসরি খাওয়া আর চায়ে</small><br><span class="price">৳৪৯৯</span> / কেজি</span></div>
-<div style="display:flex;align-items:center;gap:8px">
-<button type="button" onclick="ch('patali',-1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#8a4b12;font-size:20px">−</button>
-<b id="q-patali" style="min-width:52px;text-align:center">১ কেজি</b>
-<button type="button" onclick="ch('patali',1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#ea580c;font-size:20px">+</button>
-</div></div><div class="pkg" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-chocolate" class="chk"><span><b>চকলেট গুড়</b><br><small>ভাপা পিঠা আর চায়ে দারুণ</small><br><span class="price">৳৫৪৯</span> / কেজি</span></div>
-<div style="display:flex;align-items:center;gap:8px">
-<button type="button" onclick="ch('chocolate',-1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#8a4b12;font-size:20px">−</button>
-<b id="q-chocolate" style="min-width:52px;text-align:center">১ কেজি</b>
-<button type="button" onclick="ch('chocolate',1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#ea580c;font-size:20px">+</button>
-</div></div><div class="pkg" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-atap" class="chk"><span><b>আতপ চালের গুড়া</b><br><small>পিঠার জন্য একসাথে নিন</small><br><span class="price">৳৭৫</span> / কেজি</span></div>
-<div style="display:flex;align-items:center;gap:8px">
-<button type="button" onclick="ch('atap',-1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#8a4b12;font-size:20px">−</button>
-<b id="q-atap" style="min-width:52px;text-align:center">১ কেজি</b>
-<button type="button" onclick="ch('atap',1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#ea580c;font-size:20px">+</button>
-</div></div></div>
+<div id="items"><p>পণ্যের তালিকা লোড হচ্ছে… না এলে কল করুন: <a href="tel:+8801411466610">01411-466610</a></p></div>
 <p style="margin:14px 0;font-size:18px">
-সাবটোটাল: <b id="subtotal">৳১,৪৯০</b><br>
-ডেলিভারি: <b id="deliveryLine">ফ্রি (৩ কেজি কম্বোতে ফ্রি ডেলিভারি + পিঠার চাল 🎁)</b><br>
-<span style="font-size:22px">সর্বমোট: <b id="total">৳১,৪৯০</b></span><br>
-<small>৩ কেজি বা তার বেশি গুড়ে ফ্রি ডেলিভারি + পিঠার চাল। এর কম হলে ডেলিভারি চার্জ ১২০ টাকা। ডেলিভারি সময়: ঢাকায় ১–২ দিন, ঢাকার বাইরে ১–৩ দিন। সারাদেশে ক্যাশ অন ডেলিভারি — হাতে পেয়ে টাকা দিন।</small></p>
+সাবটোটাল: <b id="subtotal"></b><br>
+ডেলিভারি: <b id="deliveryLine"></b><br>
+<span style="font-size:22px">সর্বমোট: <b id="total"></b></span><br>
+<small><span id="rule"></span> ডেলিভারি সময়: ঢাকায় ১–২ দিন, ঢাকার বাইরে ১–৩ দিন। সারাদেশে ক্যাশ অন ডেলিভারি — হাতে পেয়ে টাকা দিন।</small></p>
 <form id="orderForm" novalidate>
 <div class="field"><label for="nm">আপনার নাম</label>
 <input id="nm" name="name" autocomplete="name" placeholder="আপনার নাম"><div class="err" id="err-name"></div></div>
@@ -162,10 +130,13 @@ button:disabled{opacity:.6}
 <input id="ph" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx"><div class="err" id="err-phone"></div></div>
 <div class="field"><label for="ad">সম্পূর্ণ ঠিকানা</label>
 <textarea id="ad" name="address" autocomplete="street-address" placeholder="বাসা/হোল্ডিং, রোড, এলাকা, জেলা"></textarea><div class="err" id="err-address"></div></div>
+<div class="field" id="districtField" hidden><label for="district">জেলা <small style="font-weight:400">(ঠিকানা থেকে নিজে মিলে যাবে, না মিললে বেছে নিন)</small></label>
+<select id="district"></select><div class="free" id="districtNote" aria-live="polite"></div><div class="err" id="err-district"></div></div>
 <input class="hp" id="website_hp" name="website_hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <div class="err" id="err-items"></div>
 <button type="submit" id="submitBtn">ক্যাশ অন ডেলিভারিতে অর্ডার করুন</button>
 </form>
+<div class="limit" id="limitBox" hidden><p id="limitText"></p><a class="cta" id="limitWa" target="_blank" rel="noopener" style="margin-bottom:0" href="https://wa.me/8801411466610">WhatsApp-এ অর্ডার কনফার্ম করুন</a></div>
 <div id="thankYou" style="display:none;text-align:center;padding:16px 0">
 <h2>✅ অর্ডার পেয়েছি!</h2>
 <p id="thankText"></p>
@@ -182,18 +153,15 @@ button:disabled{opacity:.6}
 <p><b>কোন গুড় কিসে ভালো?</b><br>ঝোলা: রুটি-পায়েস। পাটালি: সরাসরি খাওয়া-চা। চকলেট: ভাপা পিঠা-চা।</p></section>
 </div>
 <div class="foot">SobarBazar · ঢাকা, বাংলাদেশ<br>01411-466610 · support@sobarbazar.com.bd</div>
-<div class="sticky"><a href="#order" id="stickyBtn">অর্ডার করুন — সর্বমোট ৳১,৪৯০</a></div>
+<div class="sticky"><a href="#order" id="stickyBtn">অর্ডার করুন</a></div>
 <script>
-const PRODUCTS=[
- {id:'jhola',name:'নলেন ঝোলা গুড়',price:499,gurKg:1},
- {id:'patali',name:'পাটালি গুড়',price:499,gurKg:1},
- {id:'chocolate',name:'চকলেট গুড়',price:549,gurKg:1},
- {id:'atap',name:'আতপ চালের গুড়া',price:75,gurKg:0}];
-const COMBO_PRICE=1490;
-const DELIVERY={charge:120,freeAtGurKg:3}; // 3kg+ gur = free delivery + pithar chal, else 120 tk
-const qty={};PRODUCTS.forEach(p=>qty[p.id]=1);
+// Products, prices, delivery charges, videos and Pixel ID. The server writes them here (functions/index.js);
+// if it could not, the page loads them from /api/config.
+let CFG=/*CFG*/null;
 const bn=n=>n.toLocaleString('bn-BD');
+const tk=n=>'৳'+bn(n);
 const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- Meta Pixel + CAPI mirror (Purchase is NEVER fired from the website) ---------- */
 const qs=new URLSearchParams(location.search);
@@ -213,69 +181,168 @@ function track(name,custom,customEvent){
       fbp:cookie('_fbp'),fbc,custom_data:custom||{}})}).catch(()=>{});
   return id;
 }
-fetch('/api/config').then(r=>r.json()).then(cfg=>{
-  if(cfg.pixel_id){
+function startPixel(){
+  if(CFG.pixel_id){
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
     n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
     n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
     t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
     (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init',cfg.pixel_id);pixelReady=true;
+    fbq('init',CFG.pixel_id);pixelReady=true;
   }
+  const main=CFG.products[0];
   track('PageView');
-  track('ViewContent',{value:COMBO_PRICE,currency:'BDT',content_ids:['combo'],content_type:'product'});
-}).catch(()=>{});
+  track('ViewContent',{value:main.price,currency:'BDT',content_ids:[main.id],content_type:'product'});
+}
 document.querySelectorAll('[data-contact]').forEach(a=>a.addEventListener('click',()=>track('Contact')));
 
 /* ---------- selection / totals ---------- */
-let checkoutFired=false;
-// Fires at once for every product the visitor adds (value = that product only, without delivery).
-function addToCart(id,quantity){
-  const price=id==='combo'?COMBO_PRICE:PRODUCTS.find(p=>p.id===id).price;
-  track('AddToCart',{value:price*quantity,currency:'BDT',content_ids:[id],content_type:'product',
-    contents:[{id,quantity,item_price:price}]});
+const sel={},qty={};      // product id -> selected? / how many
+let comboByHand=false;    // the visitor ticked the combo, so other products no longer replace it
+let district='',districtByHand=false,checkoutFired=false;
+const product=id=>CFG.products.find(p=>p.id===id);
+const selected=()=>CFG.products.filter(p=>sel[p.id]).map(p=>({id:p.id,qty:p.id==='combo'?1:qty[p.id]}));
+// The whole cart as Meta wants it. value = all selected products, without delivery.
+function cart(){
+  const contents=selected().map(i=>({id:i.id,quantity:i.qty,item_price:product(i.id).price}));
+  return{value:contents.reduce((n,c)=>n+c.quantity*c.item_price,0),currency:'BDT',
+    content_ids:contents.map(c=>c.id),content_type:'product',contents};
 }
-function selected(){
-  const items=[];
-  if($('combo').checked)items.push({id:'combo',qty:1});
-  PRODUCTS.forEach(p=>{if($('c-'+p.id).checked)items.push({id:p.id,qty:qty[p.id]})});
-  return items;
-}
+// AddToCart fires at once whenever something is added, and always carries every selected product.
+const addToCart=()=>track('AddToCart',cart());
 function totals(){
-  let subtotal=$('combo').checked?COMBO_PRICE:0, gurKg=$('combo').checked?3:0;
-  PRODUCTS.forEach(p=>{if($('c-'+p.id).checked){subtotal+=qty[p.id]*p.price;gurKg+=qty[p.id]*p.gurKg}});
-  const delivery=subtotal===0?0:(gurKg>=DELIVERY.freeAtGurKg?0:DELIVERY.charge);
-  return{subtotal,delivery,total:subtotal+delivery,gurKg};
+  const subtotal=cart().value,kg=selected().reduce((n,i)=>n+i.qty*product(i.id).kg,0),d=CFG.delivery;
+  // delivery null = not known until the address gives the district
+  const delivery=!subtotal||kg>=d.free_kg?0:!district?null:district==='dhaka'?d.inside:d.outside;
+  return{subtotal,delivery,total:subtotal+(delivery||0)};
 }
 function calc(){
-  const t=totals();
-  $('subtotal').textContent='৳'+bn(t.subtotal);
-  $('deliveryLine').textContent=t.subtotal===0?'—':(t.delivery===0
-    ?'ফ্রি (৩ কেজিতে ফ্রি ডেলিভারি + পিঠার চাল 🎁)':'৳'+bn(t.delivery));
-  $('total').textContent='৳'+bn(t.total);
-  $('stickyBtn').textContent='অর্ডার করুন — সর্বমোট ৳'+bn(t.total);
-  $('comboBox').classList.toggle('sel',$('combo').checked);
-  PRODUCTS.forEach(p=>$('c-'+p.id).closest('.pkg').classList.toggle('sel',$('c-'+p.id).checked));
+  const t=totals(),d=CFG.delivery,gift=d.gift?' + '+d.gift:'';
+  const total=tk(t.total)+(t.delivery===null?' + ডেলিভারি':'');
+  $('subtotal').textContent=tk(t.subtotal);
+  $('deliveryLine').textContent=!t.subtotal?'—':t.delivery===null
+    ?'নিচে ঠিকানা দিলে হিসাব হবে (ঢাকায় '+tk(d.inside)+', ঢাকার বাইরে '+tk(d.outside)+')'
+    :t.delivery===0?'ফ্রি ('+bn(d.free_kg)+' কেজিতে ফ্রি ডেলিভারি'+gift+' 🎁)':tk(t.delivery);
+  $('total').textContent=total;
+  $('stickyBtn').textContent=t.subtotal?'অর্ডার করুন — সর্বমোট '+total:'অর্ডার করুন';
+  $('submitBtn').textContent='ক্যাশ অন ডেলিভারিতে অর্ডার করুন'+(t.subtotal&&t.delivery!==null?' — '+tk(t.total):'');
+  $('districtField').hidden=!t.subtotal||selected().reduce((n,i)=>n+i.qty*product(i.id).kg,0)>=d.free_kg;
+  const name=district&&CFG.districts.find(x=>x[0]===district)[1];
+  $('districtNote').textContent=name&&t.delivery!==null?'📍 '+name+': ডেলিভারি '+tk(t.delivery)+', সর্বমোট '+tk(t.total):'';
+  CFG.products.forEach(p=>{const b=$('c-'+p.id);b.checked=!!sel[p.id];b.closest('.pkg').classList.toggle('sel',!!sel[p.id]);
+    if($('q-'+p.id))$('q-'+p.id).textContent=bn(qty[p.id])+' কেজি'});
 }
-function ch(id,d){
-  const before=qty[id],box=$('c-'+id);
-  qty[id]=Math.max(1,Math.min(20,before+d));
-  $('q-'+id).textContent=bn(qty[id])+' কেজি';
-  if(d>0&&!box.checked){box.checked=true;$('combo').checked=false;addToCart(id,qty[id])} // + selects item, unticks combo
-  else if(box.checked&&qty[id]>before)addToCart(id,qty[id]-before);
+function pick(id,on){
+  if(on===!!sel[id])return;
+  sel[id]=on;
+  if(id==='combo')comboByHand=on;
+  else if(on&&!comboByHand)sel.combo=false; // the preselected combo makes room for the visitor's own choice
+  if(on)addToCart();
   calc();
 }
-PRODUCTS.forEach(p=>{
-  const box=$('c-'+p.id);
-  box.addEventListener('change',()=>{
-    if(box.checked){$('combo').checked=false;addToCart(p.id,qty[p.id])} // selecting a single item unticks the combo
-    calc();
-  });
-  // The whole card selects the product, not only the small checkbox.
-  box.closest('.pkg').addEventListener('click',e=>{if(e.target!==box&&!e.target.closest('button'))box.click()});
+function change(id,d){
+  const before=qty[id];
+  qty[id]=Math.max(1,Math.min(20,before+d));
+  if(d>0&&!sel[id])return pick(id,true);
+  if(sel[id]&&qty[id]>before)addToCart();
+  calc();
+}
+function renderProducts(){
+  $('items').innerHTML=CFG.products.map(p=>{
+    const price='<span class="price">'+tk(p.price)+'</span>'+(p.old_price>p.price?' <s>'+tk(p.old_price)+'</s>':'');
+    const extra=(p.note?'<br><small>'+esc(p.note)+'</small>':'')+(p.offer?'<br><small class="free">'+esc(p.offer)+'</small>':'');
+    const text=p.id==='combo'?'<b>⭐ '+esc(p.name)+'</b>'+(p.desc?' — '+esc(p.desc):'')+'<br>'+price+extra
+      :'<b>'+esc(p.name)+'</b><br><small>'+esc(p.desc)+'</small><br>'+price+' / কেজি'+extra;
+    return '<div class="pkg item" data-id="'+p.id+'"><label class="pick"><input type="checkbox" class="chk" id="c-'+p.id+'"><span>'+text+'</span></label>'+
+      (p.id==='combo'?'':'<div class="qty"><button type="button" class="qbtn minus" data-d="-1" aria-label="কমান">−</button><b id="q-'+p.id+'"></b><button type="button" class="qbtn" data-d="1" aria-label="বাড়ান">+</button></div>')+'</div>';
+  }).join('');
+  CFG.products.forEach(p=>{qty[p.id]=qty[p.id]||1});
+  Object.keys(sel).forEach(id=>{if(!product(id))delete sel[id]});
+}
+$('items').addEventListener('change',e=>{const c=e.target.closest('.pkg');if(c&&e.target.matches('.chk'))pick(c.dataset.id,e.target.checked)});
+$('items').addEventListener('click',e=>{
+  const c=e.target.closest('.pkg[data-id]');if(!c)return;
+  const b=e.target.closest('button');
+  if(b)change(c.dataset.id,Number(b.dataset.d));
+  else if(!e.target.closest('label')&&!e.target.closest('.qty'))pick(c.dataset.id,!sel[c.dataset.id]); // the whole card selects the product
 });
-$('combo').addEventListener('change',()=>{if($('combo').checked)addToCart('combo',1);calc()});
-calc();
+
+/* ---------- district from the address ----------
+   Common spelling differences (ী/ি, ণ/ন, শ/ষ/স, ড়/র, চন্দ্রবিন্দু ...) are treated as the same. */
+const fold=s=>String(s).normalize('NFC').toLowerCase().replace(/[\u200c\u200d\u0981'’`]/g,'')
+  .replace(/ী/g,'ি').replace(/ূ/g,'ু').replace(/ণ/g,'ন').replace(/[শষ]/g,'স').replace(/[ডঢ]\u09bc/g,'র').replace(/\u09bc/g,'')
+  .replace(/[^a-z\u0980-\u09e5]+/g,' ').trim();
+let placeRules;
+function matchDistrict(address){
+  if(!placeRules){
+    // (no lookbehind: iPhones before iOS 16.4 do not support it)
+    const rule=w=>new RegExp(' '+w.replace(/ /g,' ?')+(/[a-z]/.test(w)
+      ?'(?: sadar| zila| zilla| district)?(?![a-z])( (?:road|rd|highway|bus|potti|patti)(?![a-z]))?'
+      :'(?:র|ের|য|তে|ে|এর|সদর|জেলা)?(?![\\u0980-\\u09ff])( (?:রোড|সরক|মহাসরক|হাইওয|বাস|পট্টি))?'),'g');
+    const names=(id,list)=>list.map(fold).filter(Boolean).map(w=>[id,rule(w)]);
+    placeRules={districts:CFG.districts.flatMap(d=>names(d[0],[d[0],d[1],...d[2].split(',')])),areas:names('dhaka',CFG.dhaka_areas.split(','))};
+  }
+  const text=' '+fold(address),found=[];
+  for(const [id,re] of placeRules.districts)for(const m of text.matchAll(re))if(!m[1])found.push([m.index,id]); // "ঢাকা রোড" is a road, not a district
+  // "গাজীপুর, ঢাকা": division names are often added after the district, so a normal district wins; else the last one.
+  const division=['dhaka','chattogram','rajshahi','khulna','barishal','sylhet','rangpur','mymensingh'];
+  found.sort((a,b)=>a[0]-b[0]);
+  const plain=found.filter(f=>!division.includes(f[1]));
+  const hit=(plain.length?plain:found).pop();
+  if(hit)return hit[1];
+  return placeRules.areas.some(([,re])=>{re.lastIndex=0;return re.test(text)})?'dhaka':'';
+}
+$('ad').addEventListener('input',()=>{
+  if(districtByHand)return;
+  district=matchDistrict($('ad').value);$('district').value=district;
+  if(district)setErr('district','');
+  calc();
+});
+$('district').addEventListener('change',()=>{district=$('district').value;districtByHand=!!district;setErr('district','');calc()});
+
+/* ---------- page start ---------- */
+function applyConfig(){
+  const d=CFG.delivery,main=CFG.products[0];
+  $('banner').textContent=CFG.hero.banner;$('heroTitle').textContent=CFG.hero.title;$('heroSub').textContent=CFG.hero.subtitle;
+  if($('heroImg').getAttribute('src')!==CFG.hero.image)$('heroImg').src=CFG.hero.image;
+  $('heroCta').textContent='অর্ডার করুন — '+main.name+' '+bn(main.price)+' টাকা';
+  $('comboInfo').hidden=!product('combo');
+  $('rule').textContent=bn(d.free_kg)+' কেজি বা তার বেশি গুড়ে ফ্রি ডেলিভারি'+(d.gift?' + '+d.gift:'')+'। এর কম হলে ঢাকায় '+bn(d.inside)+' টাকা, ঢাকার বাইরে '+bn(d.outside)+' টাকা।';
+  renderProducts();calc();
+}
+function renderVideos(){
+  $('videos').hidden=!CFG.videos.length;
+  const icon=on=>'<svg'+(on===null?'':' class="'+(on?'on':'off')+'"')+' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="'+(on?'M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13':'m16 9 6 6m0-6-6 6')+'"/></svg>';
+  $('vtrack').innerHTML=CFG.videos.map(v=>'<div class="vcard fresh '+(v.shape==='wide'?'wide':'')+'" data-id="'+v.yt+'" data-stop="'+(v.stop||'')+'"><div class="vbox">'+
+    '<img src="https://i.ytimg.com/vi/'+v.yt+'/maxresdefault.jpg" alt="">'+
+    '<div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="'+v.yt+'"></div><i class="vdot">'+icon(false)+icon(true)+'</i>'+
+    '<button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: '+esc(v.title)+'"><span>'+icon(null)+(v.shape==='wide'?'অডিও শুনতে ট্যাপ করুন':'অডিও শুনুন')+'</span></button></div>'+
+    '<p class="vcap">'+esc(v.title)+'<small>'+esc(v.subtitle)+'</small></p></div>').join('');
+  $('vtrack').querySelectorAll('.vbox>img').forEach(i=>i.addEventListener('error',()=>{i.src=i.src.replace('maxresdefault','hqdefault')},{once:true}));
+  // carousel: swipe, arrows and dots
+  const track=$('vtrack'),cards=[...track.children];let at=0;
+  if(cards.length<2){document.querySelector('.vnav').style.display='none';return}
+  const max=()=>track.scrollWidth-track.clientWidth;
+  const pos=i=>Math.max(0,Math.min(max(),cards[i].offsetLeft-track.offsetLeft-(track.clientWidth-cards[i].offsetWidth)/2));
+  const show=i=>{at=i;[...$('vdots').children].forEach((b,n)=>b.setAttribute('aria-current',n===i))};
+  const go=i=>{i=(i+cards.length)%cards.length;show(i);track.scrollTo({left:pos(i),behavior:'smooth'})};
+  $('vdots').innerHTML=cards.map((c,i)=>'<button type="button" aria-label="ভিডিও '+bn(i+1)+'"></button>').join('');
+  [...$('vdots').children].forEach((b,i)=>b.addEventListener('click',()=>go(i)));
+  $('vprev').addEventListener('click',()=>go(at-1));$('vnext').addEventListener('click',()=>go(at+1));
+  let timer;track.addEventListener('scroll',()=>{clearTimeout(timer);timer=setTimeout(()=>{
+    if(Math.abs(track.scrollLeft-pos(at))<8)return;
+    show(cards.reduce((best,c,i)=>Math.abs(pos(i)-track.scrollLeft)<Math.abs(pos(best)-track.scrollLeft)?i:best,0));
+  },120)},{passive:true});
+  show(0);
+}
+function start(){
+  if(product('combo'))sel.combo=true; // combo is preselected
+  $('district').innerHTML='<option value="">জেলা বেছে নিন</option>'+CFG.districts.map(d=>'<option value="'+d[0]+'">'+d[1]+'</option>').join('');
+  applyConfig();
+  startPixel();
+  renderVideos();
+  if(document.readyState==='complete')initVideos();else addEventListener('load',initVideos);
+}
 
 /* ---------- video reviews (Plyr + YouTube) ----------
    All videos start muted when the page has loaded. A tap turns on the sound of that video only. */
@@ -327,13 +394,11 @@ function initVideos(){
     all.push(v);
   });
 }
-if(document.readyState==='complete')initVideos();else addEventListener('load',initVideos);
-
 /* ---------- order submit ---------- */
 ['nm','ph','ad'].forEach(id=>$(id).addEventListener('focus',()=>{
-  if(!checkoutFired){checkoutFired=true;
-    track('InitiateCheckout',{value:totals().total,currency:'BDT',content_ids:selected().map(i=>i.id),content_type:'product'})}
-},{once:false}));
+  if(checkoutFired||!CFG||!selected().length)return;
+  checkoutFired=true;track('InitiateCheckout',cart());
+}));
 function setErr(field,msg){const e=$('err-'+field);if(e)e.textContent=msg||''}
 function normalizePhone(raw){
   const bnDigits='০১২৩৪৫৬৭৮৯';
@@ -341,41 +406,64 @@ function normalizePhone(raw){
   if(s.startsWith('+88'))s=s.slice(3);else if(s.startsWith('88')&&s.length===13)s=s.slice(2);
   return s;
 }
+const waLink=lines=>'https://wa.me/8801411466610?text='+encodeURIComponent(lines.join('\n'));
 $('orderForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  ['name','phone','address','items'].forEach(f=>setErr(f,''));
+  if(!CFG)return;
+  ['name','phone','address','items','district'].forEach(f=>setErr(f,''));
+  $('limitBox').hidden=true;
   const items=selected(),name=$('nm').value.trim(),phone=normalizePhone($('ph').value),address=$('ad').value.trim();
-  let bad=false;
-  if(!items.length){setErr('items','আগে গুড় সিলেক্ট করুন');bad=true}
-  if(name.length<2){setErr('name','আপনার নাম দিন');bad=true}
-  if(!/^01[3-9][0-9]{8}$/.test(phone)){setErr('phone','সঠিক ১১ ডিজিটের মোবাইল নাম্বার দিন');bad=true}
-  if(address.length<8){setErr('address','সম্পূর্ণ ঠিকানা দিন');bad=true}
-  if(bad)return;
+  if(!district)$('ad').dispatchEvent(new Event('input')); // address filled in by the browser
+  let bad='';
+  const wrong=(field,msg,input)=>{setErr(field,msg);bad=bad||input};
+  if(!items.length)wrong('items','আগে গুড় সিলেক্ট করুন','items');
+  if(name.length<2)wrong('name','আপনার নাম দিন','nm');
+  if(!/^01[3-9][0-9]{8}$/.test(phone))wrong('phone','সঠিক ১১ ডিজিটের মোবাইল নাম্বার দিন','ph');
+  if(address.length<8)wrong('address','সম্পূর্ণ ঠিকানা দিন','ad');
+  if(items.length&&totals().delivery===null)wrong('district','ডেলিভারি চার্জের জন্য আপনার জেলা বেছে নিন','district');
+  if(bad){$(bad).scrollIntoView({block:'center',behavior:'smooth'});return}
   const btn=$('submitBtn');btn.disabled=true;btn.textContent='অর্ডার পাঠানো হচ্ছে…';
   const utm={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(k=>utm[k]=qs.get(k)||'');
-  try{
+  const send=async()=>{
     const r=await fetch('/api/orders',{method:'POST',headers:{'content-type':'application/json'},
-      body:JSON.stringify({name,phone,address,items,utm,fbclid,fbp:cookie('_fbp'),fbc,
+      body:JSON.stringify({name,phone,address,items,district,expected_total:totals().total,token:CFG.token,utm,fbclid,fbp:cookie('_fbp'),fbc,
         page_url:location.href,website_hp:$('website_hp').value})});
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok||!d.ok)throw Object.assign(new Error(d.error||'অর্ডার হয়নি'),{field:d.field});
+    return{ok:r.ok,d:await r.json().catch(()=>({}))};
+  };
+  try{
+    let {ok,d}=await send();
+    if(d.code==='token'&&d.token){ // page was open very long (or only a moment): get a fresh token and send again
+      CFG.token=d.token;await new Promise(f=>setTimeout(f,3300));({ok,d}=await send());
+    }
+    if(d.code==='price'&&d.config){CFG=d.config;applyConfig()}
+    if(d.code==='limit'){
+      $('limitText').textContent=d.error;
+      $('limitWa').href=waLink(['আমি অর্ডার করতে চাই:',...items.map(i=>product(i.id).name+' × '+bn(i.qty)),
+        'সর্বমোট: '+tk(totals().total),'নাম: '+name,'মোবাইল: '+phone,'ঠিকানা: '+address]);
+      $('limitBox').hidden=false;$('limitBox').scrollIntoView({block:'center',behavior:'smooth'});
+      btn.disabled=false;calc();return;
+    }
+    if(!ok||!d.ok)throw Object.assign(new Error(d.error||'অর্ডার হয়নি'),{field:d.field});
     // PlaceOrder (custom) — browser side, deduplicated with server CAPI by eventID.
     if(pixelReady&&window.fbq)fbq('trackCustom','PlaceOrder',
-      {value:d.total,currency:'BDT',content_ids:d.items.map(i=>i.id),content_type:'product'},
+      {value:d.total,currency:'BDT',content_ids:d.items.map(i=>i.id),content_type:'product',order_id:d.order_id,
+        contents:d.items.map(i=>({id:i.id,quantity:i.qty,item_price:i.unit_price}))},
       {eventID:d.place_order_event_id});
     $('orderForm').style.display='none';
     document.querySelector('.sticky').style.display='none';
     $('thankYou').style.display='block';
-    $('thankText').innerHTML='Order ID: <b>'+d.order_id+'</b> · সর্বমোট <b>৳'+bn(d.total)+'</b>'+
-      (d.delivery_charge===0?' (ফ্রি ডেলিভারি + পিঠার চাল 🎁)':' (ডেলিভারি ৳'+bn(d.delivery_charge)+' সহ)');
-    const lines=d.items.map(i=>i.name+' × '+bn(i.qty)+' — ৳'+bn(i.line_total)).join('\n');
-    $('waBtn').href='https://wa.me/8801411466610?text='+encodeURIComponent(
-      'অর্ডার '+d.order_id+':\n'+lines+'\nসর্বমোট: ৳'+bn(d.total)+'\nনাম: '+name+'\nমোবাইল: '+phone+'\nঠিকানা: '+address);
+    $('thankText').innerHTML='Order ID: <b>'+esc(d.order_id)+'</b> · সর্বমোট <b>'+tk(d.total)+'</b>'+
+      (d.delivery_charge===0?' (ফ্রি ডেলিভারি'+(CFG.delivery.gift?' + '+esc(CFG.delivery.gift):'')+' 🎁)':' (ডেলিভারি '+tk(d.delivery_charge)+' সহ)');
+    $('waBtn').href=waLink(['অর্ডার '+d.order_id+':',...d.items.map(i=>i.name+' × '+bn(i.qty)+' — '+tk(i.line_total)),
+      'সর্বমোট: '+tk(d.total),'নাম: '+name,'মোবাইল: '+phone,'ঠিকানা: '+address]);
     $('thankYou').scrollIntoView({behavior:'smooth'});
   }catch(err){
     // Keep typed data; show inline error + call number.
     setErr(err.field||'items',(err instanceof TypeError?'ইন্টারনেট সংযোগে সমস্যা, অর্ডার যায়নি':err.message)+' — সমস্যা হলে কল করুন: 01411-466610');
-    btn.disabled=false;btn.textContent='ক্যাশ অন ডেলিভারিতে অর্ডার করুন';
+    btn.disabled=false;calc();
   }
 });
+
+if(CFG)start();
+else fetch('/api/config').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(c=>{CFG=c;start()}).catch(()=>{});
 </script></body></html>

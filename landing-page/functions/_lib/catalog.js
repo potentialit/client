@@ -1,33 +1,29 @@
-// Server-side source of truth for prices. Never trust totals from the browser.
-export const PRODUCTS = {
-  combo:     { id: 'combo',     name: '৩ কেজি কম্বো (ঝোলা+পাটালি+চকলেট)', price: 1490, gurKg: 3 },
-  jhola:     { id: 'jhola',     name: 'নলেন ঝোলা গুড়',  price: 499, gurKg: 1 },
-  patali:    { id: 'patali',    name: 'পাটালি গুড়',      price: 499, gurKg: 1 },
-  chocolate: { id: 'chocolate', name: 'চকলেট গুড়',       price: 549, gurKg: 1 },
-  atap:      { id: 'atap',      name: 'আতপ চালের গুড়া',  price: 75,  gurKg: 0 },
-};
-export const DELIVERY = { charge: 120, freeAtGurKg: 3 }; // 3kg+ gur = free delivery + pithar chal
+import { GUR_KG } from './settings.js';
+import { DISTRICTS } from './districts.js';
 
-export function priceOrder(items) {
-  // items: [{id, qty}] -> validated lines + totals, or throws Error with .status
-  if (!Array.isArray(items) || !items.length) throw Object.assign(new Error('কমপক্ষে একটি পণ্য সিলেক্ট করুন'), { status: 400 });
+const fail = (msg, extra) => { throw Object.assign(new Error(msg), { status: 400 }, extra); };
+// The server decides every price; totals from the browser are only compared with this result.
+// items: [{id, qty}] -> validated lines + totals, or throws Error with .status (and .field)
+export function priceOrder(items, settings, districtId) {
+  if (!Array.isArray(items) || !items.length) fail('কমপক্ষে একটি পণ্য সিলেক্ট করুন');
   const lines = [];
   const seen = new Set();
   let subtotal = 0, gurKg = 0;
   for (const it of items) {
-    const p = it && Object.hasOwn(PRODUCTS, it.id) ? PRODUCTS[it.id] : null;
+    const p = it && settings.products.find(x => x.active && x.id === it.id);
     const qty = Number(it && it.qty);
-    if (!p || seen.has(p.id) || !Number.isInteger(qty) || qty < 1 || qty > 20)
-      throw Object.assign(new Error('ভুল পণ্য বা পরিমাণ'), { status: 400 });
-    if (p.id === 'combo' && qty !== 1)
-      throw Object.assign(new Error('কম্বো একবারই নেওয়া যাবে'), { status: 400 });
+    if (!p || seen.has(p.id) || !Number.isInteger(qty) || qty < 1 || qty > 20) fail('ভুল পণ্য বা পরিমাণ');
+    if (p.id === 'combo' && qty !== 1) fail('কম্বো একবারই নেওয়া যাবে');
     seen.add(p.id);
     lines.push({ id: p.id, name: p.name, qty, unit_price: p.price, line_total: p.price * qty });
     subtotal += p.price * qty;
-    gurKg += p.gurKg * qty;
+    gurKg += GUR_KG[p.id] * qty;
   }
-  const delivery = gurKg >= DELIVERY.freeAtGurKg ? 0 : DELIVERY.charge;
-  return { lines, subtotal, delivery_charge: delivery, total: subtotal + delivery, gurKg };
+  const district = DISTRICTS.find(d => d[0] === districtId) || null;
+  const d = settings.delivery, free = gurKg >= d.free_kg;
+  if (!free && !district) fail('ডেলিভারি চার্জের জন্য আপনার জেলা বেছে নিন', { field: 'district' });
+  const delivery = free ? 0 : district[0] === 'dhaka' ? d.inside : d.outside;
+  return { lines, subtotal, delivery_charge: delivery, total: subtotal + delivery, gurKg, district: district ? district[1] : '' };
 }
 
 export function normalizePhone(raw) {
