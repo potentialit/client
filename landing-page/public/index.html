@@ -9,6 +9,8 @@
 <meta property="og:image" content="https://cdn.sohozpro.com/5235a6f4-e7d3-46eb-bf95-31c6ca0c8203/1798096034273-30c3dfec.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap">
+<link rel="stylesheet" href="/vendor/plyr-3.8.5/plyr.css">
+<script defer src="/vendor/plyr-3.8.5/plyr.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;font-family:'Hind Siliguri',system-ui,sans-serif}
 body{background:linear-gradient(180deg,#fff3dd,#fffaf0 40%,#fdf6e9);color:#2b1a08;line-height:1.6}
@@ -30,15 +32,35 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
 input,textarea{width:100%;padding:13px;border:1px solid #d9c49a;border-radius:10px;margin:6px 0;font-size:16px;background:#fff;color:#2b1a08}
 button{width:100%;background:linear-gradient(90deg,#15803d,#16a34a);box-shadow:0 6px 16px #16a34a44;color:#fff;border:0;padding:16px;border-radius:12px;font-size:19px;font-weight:800;cursor:pointer}
 .faq p{margin:10px 0}.foot{text-align:center;padding:24px;background:#4a2408;color:#f5deb8;border-radius:16px 16px 0 0;font-size:14px}
-.cwrap{position:relative}
-.cbtn{position:absolute;top:45%;transform:translateY(-50%);z-index:3;padding:0;line-height:1;background:#fff;border:2px solid #ea580c;color:#ea580c;width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 2px 10px #0003}
-.cbtn.l{left:6px}.cbtn.r{right:6px}.carousel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;-webkit-overflow-scrolling:touch}
-.carousel>*{flex:0 0 78%;scroll-snap-align:center}
-.carousel img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;display:block}
-.vwrap{position:relative;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 6px 20px #0003;aspect-ratio:9/16}
-.vwrap iframe{width:100%;height:100%;border:0;display:block}
-.vtap{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 16px;border-radius:99px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;z-index:2}
-.vlabel{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,#000d);color:#fff;padding:26px 14px 12px;font-weight:700;pointer-events:none}.sticky{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#fff;padding:10px;box-shadow:0 -2px 10px #0002}
+.vhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:14px}
+.vhead h2{margin:0;line-height:1.3}.vhead small{color:#b45309;font-weight:700}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}
+.vcard{min-width:0}.vcard.wide{grid-column:1/-1}
+@media(min-width:640px){.vcard.wide{grid-column:auto}}
+.vbox{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#2b1a08;box-shadow:0 8px 22px #4a240833;--plyr-color-main:#ea580c}
+.wide .vbox{aspect-ratio:16/9}
+.vbox>img{position:absolute;inset:0;z-index:4;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .4s}
+.vcard.live .vbox>img,.vcard.native .vbox>img{opacity:0} /* cover photo stays until the video really plays */
+.vbox .plyr{position:absolute;inset:0;height:100%;min-width:0;background:none}
+.vbox .plyr button{width:auto;box-shadow:none}
+.vbox .plyr__video-wrapper{background:none}
+.vbox .plyr__poster{background-size:cover}
+.vbox .plyr--paused .plyr__poster{display:block!important;opacity:1} /* on pause: our photo, not YouTube's suggestions */
+.vbox iframe{height:calc(100% + 200px)!important;top:-100px!important} /* pushes YouTube's own title/logo bars outside the frame */
+.vsound{position:absolute;inset:0;z-index:5;width:100%;padding:0;border-radius:0;background:none;box-shadow:none}
+.vsound span{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:7px;max-width:calc(100% - 20px);background:#000a;border:1px solid #ffffff40;border-radius:99px;padding:7px 13px;font-size:14px;line-height:1.25;text-align:left}
+.vsound svg{flex:none;width:18px;height:18px}
+.vsound:focus-visible{outline:3px solid #f59e0b;outline-offset:-3px}
+.vdot{position:absolute;left:50%;top:50%;z-index:4;display:grid;place-items:center;width:68px;height:68px;margin:-34px;border-radius:50%;background:#ea580c;color:#fff;box-shadow:0 6px 18px #0005;pointer-events:none;opacity:0;transition:opacity .35s}
+.vdot svg{width:30px;height:30px}.vdot .on,.sound .vdot .off{display:none}.sound .vdot .on{display:block}
+.vcard.fresh .vdot{opacity:1;transition:none} /* covers YouTube's own play/pause icon for the first seconds */
+.vcard.native .vdot,.vbox:has(.plyr--paused) .vdot{display:none}
+.vcard.sound .vsound,.vcard.native .vsound{display:none}
+.vcard.native .plyr__poster,.vcard.native .plyr__controls{display:none}.vcard.native .plyr__video-wrapper iframe{pointer-events:auto}
+.vcard:not(.wide) .plyr__progress__container{display:none}
+.vcard:not(.wide) .plyr__controls{justify-content:space-between}
+.vcap{margin-top:8px;font-weight:700;line-height:1.4;color:#4a2408}.vcap small{display:block;font-weight:400;color:#7a5c33}
+.sticky{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#fff;padding:10px;box-shadow:0 -2px 10px #0002}
 .sticky a{display:block;background:linear-gradient(90deg,#f59e0b,#ea580c);color:#fff;text-align:center;padding:14px;border-radius:10px;font-weight:800;text-decoration:none}
 body{padding-bottom:80px}
 .chk{width:28px;height:28px;min-width:28px;margin-top:4px;accent-color:#ea580c}
@@ -57,15 +79,31 @@ button:disabled{opacity:.6}
 <img src="https://cdn.sohozpro.com/5235a6f4-e7d3-46eb-bf95-31c6ca0c8203/1798096034273-30c3dfec.webp" alt="রাজশাহীর খাঁটি খেজুরের গুড়" style="width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:14px;margin:12px 0;display:block"><a class="cta" href="#order">অর্ডার করুন — ৩ কেজি কম্বো ১,৪৯০ টাকা</a>
 </section>
 
-<section class="card"><h2>ভিডিও রিভিউ</h2><p style="margin-bottom:12px">ক্রিয়েটরদের রিভিউ</p><div class="cwrap"><button class="cbtn l" onclick="slide(this,-1)">‹</button><div class="carousel"><div class="vwrap"><iframe src="https://www.youtube.com/embed/KcNy4WznWbQ?autoplay=1&mute=1&loop=1&playlist=KcNy4WznWbQ&playsinline=1&rel=0&modestbranding=1&controls=1&enablejsapi=1" allow="autoplay;encrypted-media" allowfullscreen loading="lazy"></iframe>
-<div class="vtap" onclick="unmuteYT(this)">🔇 অডিও শুনতে ট্যাপ করুন</div>
-<div class="vlabel">খাঁটি গুড়ের রিভিউ</div></div><div class="vwrap"><iframe src="https://www.youtube.com/embed/9EWEHfD6zw4?autoplay=1&mute=1&loop=1&playlist=9EWEHfD6zw4&playsinline=1&rel=0&modestbranding=1&controls=1&enablejsapi=1" allow="autoplay;encrypted-media" allowfullscreen loading="lazy"></iframe>
-<div class="vtap" onclick="unmuteYT(this)">🔇 অডিও শুনতে ট্যাপ করুন</div>
-<div class="vlabel">৩ কেজি কম্বো আনবক্সিং</div></div><div class="vwrap"><iframe src="https://www.youtube.com/embed/qZOjwxC7BpA?autoplay=1&mute=1&loop=1&playlist=qZOjwxC7BpA&playsinline=1&rel=0&modestbranding=1&controls=1&enablejsapi=1" allow="autoplay;encrypted-media" allowfullscreen loading="lazy"></iframe>
-<div class="vtap" onclick="unmuteYT(this)">🔇 অডিও শুনতে ট্যাপ করুন</div>
-<div class="vlabel">চকলেট গুড় টেস্ট</div></div><div class="vwrap"><iframe src="https://www.youtube.com/embed/zoLImexZM-k?autoplay=1&mute=1&loop=1&playlist=zoLImexZM-k&playsinline=1&rel=0&modestbranding=1&controls=1&enablejsapi=1" allow="autoplay;encrypted-media" allowfullscreen loading="lazy"></iframe>
-<div class="vtap" onclick="unmuteYT(this)">🔇 অডিও শুনতে ট্যাপ করুন</div>
-<div class="vlabel">পাটালি গুড় রিভিউ</div></div></div><button class="cbtn r" onclick="slide(this,1)">›</button></div><p style="text-align:center;color:#7a5c33">👉 পাশে টেনে আরও ভিডিও দেখুন</p></section><section class="card"><h2>🎁 ৩ কেজি কম্বোতে যা যা পাচ্ছেন</h2>
+<section class="card"><div class="vhead"><h2>ভিডিও রিভিউ</h2><small>যারা খেয়েছেন</small></div>
+<div class="vgrid">
+<!-- data-stop: YouTube end-screen cards start here (second), so loop before them. Remove it if the end screen is removed in YouTube Studio. -->
+<div class="vcard wide fresh" data-stop="30" data-id="KcNy4WznWbQ"><div class="vbox"><img src="https://i.ytimg.com/vi/KcNy4WznWbQ/maxresdefault.jpg" alt="">
+<div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="KcNy4WznWbQ"></div>
+<i class="vdot"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></i>
+<button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: তামজিদ হাসান"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>অডিও শুনতে ট্যাপ করুন</span></button></div>
+<p class="vcap">তামজিদ হাসান<small>জনপ্রিয় ইসলামী কণ্ঠশিল্পী</small></p></div>
+<div class="vcard wide fresh" data-id="9EWEHfD6zw4"><div class="vbox"><img src="https://i.ytimg.com/vi/9EWEHfD6zw4/maxresdefault.jpg" alt="">
+<div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="9EWEHfD6zw4"></div>
+<i class="vdot"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></i>
+<button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: মহিউদ্দিন খান"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>অডিও শুনতে ট্যাপ করুন</span></button></div>
+<p class="vcap">মহিউদ্দিন খান<small>আমাদের গুড় খেয়ে মুগ্ধ</small></p></div>
+<div class="vcard fresh" data-id="qZOjwxC7BpA"><div class="vbox"><img src="https://i.ytimg.com/vi/qZOjwxC7BpA/maxresdefault.jpg" alt="">
+<div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="qZOjwxC7BpA"></div>
+<i class="vdot"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></i>
+<button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: গুড় নিয়ে কাড়াকাড়ি"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>অডিও শুনুন</span></button></div>
+<p class="vcap">গুড় নিয়ে কাড়াকাড়ি<small>এত স্বাদ যে সবাই একসাথে</small></p></div>
+<div class="vcard fresh" data-id="zoLImexZM-k"><div class="vbox"><img src="https://i.ytimg.com/vi/zoLImexZM-k/maxresdefault.jpg" alt="">
+<div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="zoLImexZM-k"></div>
+<i class="vdot"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></i>
+<button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: সবারবাজার পরিবার"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>অডিও শুনুন</span></button></div>
+<p class="vcap">সবারবাজার পরিবার<small>একসাথে গুড় খাওয়ার আনন্দ</small></p></div>
+</div></section>
+<section class="card"><h2>🎁 ৩ কেজি কম্বোতে যা যা পাচ্ছেন</h2>
 <table><tr><td>সারাদেশে ক্যাশ অন ডেলিভারি</td><td class="free">হাতে পেয়ে টাকা</td></tr>
 <tr><td>ঝোলা + পাটালি + চকলেট — ৩ ধরনের গুড় একসাথে</td><td class="free">এক প্যাকেজে</td></tr></table></section>
 
@@ -87,25 +125,25 @@ button:disabled{opacity:.6}
 <span><b>⭐ ৩ কেজি কম্বো</b> — ঝোলা ১কেজি + পাটালি ১কেজি + চকলেট ১কেজি<br>
 <span class="price">৳১,৪৯০</span> <s>৳১,৫৪৭</s><br><small>তিন ধরনের স্বাদ একসাথে — সবচেয়ে বেশি বিক্রিত</small><br><small class="free">🎁 ফ্রি ডেলিভারি + পিঠার চাল</small></span></label></div>
 <div id="items"><div class="pkg" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-jhola" onchange="calc()" class="chk"><span><b>নলেন ঝোলা গুড়</b><br><small>রুটি, পায়েস, পিঠায় সেরা</small><br><span class="price">৳৪৯৯</span> / কেজি</span></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-jhola" class="chk"><span><b>নলেন ঝোলা গুড়</b><br><small>রুটি, পায়েস, পিঠায় সেরা</small><br><span class="price">৳৪৯৯</span> / কেজি</span></div>
 <div style="display:flex;align-items:center;gap:8px">
 <button type="button" onclick="ch('jhola',-1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#8a4b12;font-size:20px">−</button>
 <b id="q-jhola" style="min-width:52px;text-align:center">১ কেজি</b>
 <button type="button" onclick="ch('jhola',1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#ea580c;font-size:20px">+</button>
 </div></div><div class="pkg" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-patali" onchange="calc()" class="chk"><span><b>পাটালি গুড়</b><br><small>সরাসরি খাওয়া আর চায়ে</small><br><span class="price">৳৪৯৯</span> / কেজি</span></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-patali" class="chk"><span><b>পাটালি গুড়</b><br><small>সরাসরি খাওয়া আর চায়ে</small><br><span class="price">৳৪৯৯</span> / কেজি</span></div>
 <div style="display:flex;align-items:center;gap:8px">
 <button type="button" onclick="ch('patali',-1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#8a4b12;font-size:20px">−</button>
 <b id="q-patali" style="min-width:52px;text-align:center">১ কেজি</b>
 <button type="button" onclick="ch('patali',1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#ea580c;font-size:20px">+</button>
 </div></div><div class="pkg" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-chocolate" onchange="calc()" class="chk"><span><b>চকলেট গুড়</b><br><small>ভাপা পিঠা আর চায়ে দারুণ</small><br><span class="price">৳৫৪৯</span> / কেজি</span></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-chocolate" class="chk"><span><b>চকলেট গুড়</b><br><small>ভাপা পিঠা আর চায়ে দারুণ</small><br><span class="price">৳৫৪৯</span> / কেজি</span></div>
 <div style="display:flex;align-items:center;gap:8px">
 <button type="button" onclick="ch('chocolate',-1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#8a4b12;font-size:20px">−</button>
 <b id="q-chocolate" style="min-width:52px;text-align:center">১ কেজি</b>
 <button type="button" onclick="ch('chocolate',1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#ea580c;font-size:20px">+</button>
 </div></div><div class="pkg" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-atap" onchange="calc()" class="chk"><span><b>আতপ চালের গুড়া</b><br><small>পিঠার জন্য একসাথে নিন</small><br><span class="price">৳৭৫</span> / কেজি</span></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-atap" class="chk"><span><b>আতপ চালের গুড়া</b><br><small>পিঠার জন্য একসাথে নিন</small><br><span class="price">৳৭৫</span> / কেজি</span></div>
 <div style="display:flex;align-items:center;gap:8px">
 <button type="button" onclick="ch('atap',-1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#8a4b12;font-size:20px">−</button>
 <b id="q-atap" style="min-width:52px;text-align:center">১ কেজি</b>
@@ -189,9 +227,13 @@ fetch('/api/config').then(r=>r.json()).then(cfg=>{
 document.querySelectorAll('[data-contact]').forEach(a=>a.addEventListener('click',()=>track('Contact')));
 
 /* ---------- selection / totals ---------- */
-let addToCartFired=false,checkoutFired=false;
-function firstChange(){if(!addToCartFired&&selected().length){addToCartFired=true;
-  track('AddToCart',{value:totals().total,currency:'BDT',content_ids:selected().map(i=>i.id),content_type:'product'})}}
+let checkoutFired=false;
+// Fires at once for every product the visitor adds (value = that product only, without delivery).
+function addToCart(id,quantity){
+  const price=id==='combo'?COMBO_PRICE:PRODUCTS.find(p=>p.id===id).price;
+  track('AddToCart',{value:price*quantity,currency:'BDT',content_ids:[id],content_type:'product',
+    contents:[{id,quantity,item_price:price}]});
+}
 function selected(){
   const items=[];
   if($('combo').checked)items.push({id:'combo',qty:1});
@@ -215,22 +257,76 @@ function calc(){
   PRODUCTS.forEach(p=>$('c-'+p.id).closest('.pkg').classList.toggle('sel',$('c-'+p.id).checked));
 }
 function ch(id,d){
-  qty[id]=Math.max(1,Math.min(20,qty[id]+d));
+  const before=qty[id],box=$('c-'+id);
+  qty[id]=Math.max(1,Math.min(20,before+d));
   $('q-'+id).textContent=bn(qty[id])+' কেজি';
-  if(d>0&&!$('c-'+id).checked){$('c-'+id).checked=true;$('combo').checked=false} // + selects item, unticks combo
-  firstChange();calc();
+  if(d>0&&!box.checked){box.checked=true;$('combo').checked=false;addToCart(id,qty[id])} // + selects item, unticks combo
+  else if(box.checked&&qty[id]>before)addToCart(id,qty[id]-before);
+  calc();
 }
-PRODUCTS.forEach(p=>$('c-'+p.id).addEventListener('change',()=>{
-  if($('c-'+p.id).checked)$('combo').checked=false; // selecting a single item unticks the combo
-  firstChange();calc();
-}));
-$('combo').addEventListener('change',()=>{firstChange();calc()});
+PRODUCTS.forEach(p=>{
+  const box=$('c-'+p.id);
+  box.addEventListener('change',()=>{
+    if(box.checked){$('combo').checked=false;addToCart(p.id,qty[p.id])} // selecting a single item unticks the combo
+    calc();
+  });
+  // The whole card selects the product, not only the small checkbox.
+  box.closest('.pkg').addEventListener('click',e=>{if(e.target!==box&&!e.target.closest('button'))box.click()});
+});
+$('combo').addEventListener('change',()=>{if($('combo').checked)addToCart('combo',1);calc()});
 calc();
 
-/* ---------- carousel / video ---------- */
-function slide(btn,dir){const c=btn.parentElement.querySelector(".carousel");c.scrollBy({left:dir*c.clientWidth*0.85,behavior:"smooth"})}
-const YT_VIDEOS=["KcNy4WznWbQ","9EWEHfD6zw4","qZOjwxC7BpA","zoLImexZM-k"];
-function unmuteYT(el){const f=el.parentElement.querySelector('iframe');if(f)f.contentWindow.postMessage(JSON.stringify({event:'command',func:'unMute',args:[]}),'*');el.textContent='🔊 অডিও চলছে';setTimeout(()=>el.remove(),1500)}
+/* ---------- video reviews (Plyr + YouTube) ----------
+   All videos start muted when the page has loaded. A tap turns on the sound of that video only. */
+function initVideos(){
+  if(!window.Plyr)return;
+  const all=[];
+  document.querySelectorAll('.vcard').forEach(card=>{
+    const wide=card.classList.contains('wide');
+    // sound = the visitor asked for audio here; keepPlaying = the visitor has not paused it
+    const v={ready:false,sound:false,keepPlaying:true};let idle=0,lastTime=-1,played=0;
+    const stop=Number(card.dataset.stop)||Infinity;
+    const player=v.player=new Plyr(card.querySelector('.vplayer'),{
+      controls:['play-large','play','progress','mute','fullscreen'],iconUrl:'/vendor/plyr-3.8.5/plyr.svg',
+      ratio:wide?'16:9':'3:4',autoplay:true,muted:true,storage:{enabled:false},keyboard:{focused:false,global:false},
+      youtube:{rel:0,playsinline:1,iv_load_policy:3,modestbranding:1}});
+    v.setSound=on=>{v.sound=on;card.classList.toggle('sound',on);if(v.ready&&player.muted===on)player.muted=!on};
+    const listen=()=>{
+      all.forEach(o=>{if(o!==v)o.setSound(false)});
+      v.keepPlaying=true;v.setSound(true);
+      if(!v.ready)return;
+      const wasPlaying=player.embed.getPlayerState()===1;
+      player.play();
+      // Some phones stop the video when sound is switched on from outside YouTube's frame:
+      // then let the next tap go straight to YouTube.
+      if(wasPlaying)setTimeout(()=>{if(v.sound&&v.keepPlaying&&player.embed.getPlayerState()!==1&&player.embed.getPlayerState()!==3)card.classList.add('native')},2500);
+    };
+    card.querySelector('.vsound').addEventListener('click',listen);
+    player.on('ready',()=>{v.ready=true;player.muted=true;player.play();if(v.sound)listen()});
+    player.on('statechange',()=>{if(v.ready&&!v.sound)player.embed.mute()});
+    player.on('volumechange',()=>{if(v.ready&&v.sound===player.muted)player.muted?v.setSound(false):listen()});
+    player.elements.container.addEventListener('click',()=>setTimeout(()=>{v.keepPlaying=!player.paused},200));
+    // YouTube can restore a visitor's old volume setting by itself: mute again at once.
+    setInterval(()=>{if(v.ready&&!v.sound&&player.embed.isMuted&&!player.embed.isMuted())player.embed.mute()},150);
+    // Loop, and restart a video that YouTube paused or stopped by itself.
+    setInterval(()=>{
+      const yt=player.embed;if(!v.ready||!yt||!yt.getPlayerState)return;
+      const state=yt.getPlayerState(),t=yt.getCurrentTime()||0,d=yt.getDuration()||0;
+      played=state===1?played+1:state===3?played:0;
+      card.classList.toggle('fresh',played<12);
+      if(state===1&&t>.4)card.classList.add('live');
+      if(card.classList.contains('native')||!v.keepPlaying){idle=0;return}
+      if(d>2&&t>Math.min(stop,d-1.2)){card.classList.add('fresh');yt.seekTo(0,true);idle=played=0;return} // loop before YouTube's end screen appears
+      idle=t===lastTime?idle+1:0;lastTime=t;
+      if(!idle||document.hidden)return;
+      // Never seek during the first load: on a slow connection that would break it.
+      if(idle%60===0){yt.loadVideoById(card.dataset.id,t);if(!v.sound)yt.mute()} // stuck for 30 s: load again
+      else if(idle%12===0&&state!==3||state===2&&idle===2){yt.playVideo();played=0}
+    },500);
+    all.push(v);
+  });
+}
+if(document.readyState==='complete')initVideos();else addEventListener('load',initVideos);
 
 /* ---------- order submit ---------- */
 ['nm','ph','ad'].forEach(id=>$(id).addEventListener('focus',()=>{
