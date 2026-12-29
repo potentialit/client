@@ -15,6 +15,11 @@ button.ghost{background:#fff;color:#7c3f0e;border:1px solid #d9c49a}
 .warn{background:#fee2e2;color:#991b1b}.ok{background:#dcfce7;color:#166534}
 a.call{background:#16a34a;color:#fff;padding:11px 16px;border-radius:10px;text-decoration:none;font-weight:700;display:inline-block}
 small{color:#7a5c33}.err{color:#b91c1c;font-weight:700}
+.tabs{display:flex;gap:8px;margin-bottom:8px}.tabs button{flex:1;background:#fff;color:#7c3f0e;border:1px solid #d9c49a}.tabs button.on{background:#7c3f0e;color:#fff}
+.set label{display:block;font-weight:700;font-size:14px;margin-top:10px}.set label input,.set label textarea,.set label select{display:block;width:100%;margin-top:3px;font-weight:400}
+.set h2{font-size:18px;margin:0 0 4px;color:#7c3f0e}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+.box{border:1px solid #ecd9b8;border-radius:12px;padding:12px;margin-top:10px}.box img{max-width:160px;max-height:160px;border-radius:8px;display:block}
+.savebar{position:sticky;bottom:0;background:#fff7e8;padding:10px 0;display:flex;gap:10px;align-items:center}
 .switch{display:flex;align-items:center;gap:8px;font-weight:700}
 .switch input{width:26px;height:26px;min-height:44px;accent-color:#16a34a}
 </style></head><body><div class="wrap">
@@ -25,6 +30,9 @@ small{color:#7a5c33}.err{color:#b91c1c;font-weight:700}
   <button onclick="login()">Login</button></div><p class="err" id="loginErr"></p>
 </div>
 <div id="app" style="display:none">
+  <div class="tabs"><button id="tabOrders" class="on" onclick="tab('orders')">অর্ডার</button><button id="tabSettings" onclick="tab('settings')">দাম, অফার ও ভিডিও</button></div>
+  <div id="settings" class="set" style="display:none"></div>
+  <div id="orders">
   <div class="filters">
     <input id="q" placeholder="নাম / মোবাইল / Order ID খুঁজুন">
     <select id="status"><option value="">সব স্ট্যাটাস</option><option>New</option><option>Confirmed</option>
@@ -33,7 +41,7 @@ small{color:#7a5c33}.err{color:#b91c1c;font-weight:700}
     <button onclick="load()">খুঁজুন</button>
     <button class="ghost" onclick="exportCsv()">CSV Export</button>
   </div>
-  <p id="count"></p><div id="list"></div>
+  <p id="count"></p><div id="list"></div></div>
 </div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -72,6 +80,7 @@ function card(o){
    <div class="row"><b>${esc(o.id)}</b><span class="badge">${esc(o.status)}</span>
    ${o.repeat_24h?'<span class="badge warn">⚠ ২৪ ঘণ্টায় আবার অর্ডার</span>':''}</div>
    <p><b>${esc(o.name)}</b> · ${esc(o.phone)}<br><small>${esc(o.address)}</small><br>
+   ${o.ip?`<small>IP: ${esc(o.ip)}</small><br>`:''}
    <small>${esc(bdTime(o.created_at))} ${o.utm_campaign?'· Campaign: '+esc(o.utm_campaign):''}</small></p>
    <p>${itemText}<br>Subtotal ৳${o.subtotal} + Delivery ৳${o.delivery_charge} ${o.subtotal+o.delivery_charge===o.total?'=':'→ বদলানো Total'} <b>৳${o.total}</b></p>
    <div class="row">
@@ -118,5 +127,64 @@ async function retryPurchase(id){
   else if(d.purchase_status==='Failed')alert('আবারও Failed — Pixel ID / CAPI token চেক করুন।');
   load();
 }
+/* ---------- settings: products, prices, offers, delivery, videos ---------- */
+let S=null,dirty=false;
+function tab(t){
+  if(t==='orders'&&dirty&&!confirm('Save করা হয়নি। তবুও যাবেন?'))return;
+  $('orders').style.display=t==='orders'?'block':'none';$('settings').style.display=t==='settings'?'block':'none';
+  $('tabOrders').className=t==='orders'?'on':'';$('tabSettings').className=t==='settings'?'on':'';
+  if(t==='settings')loadSettings();else dirty=false;
+}
+async function loadSettings(){
+  $('settings').innerHTML='<p>লোড হচ্ছে…</p>';
+  const r=await fetch('/api/admin/settings');
+  if(r.status===401)return load();
+  if(!r.ok){$('settings').innerHTML='<p class="err">সেটিংস লোড হয়নি, আবার চেষ্টা করুন</p>';return}
+  S=(await r.json()).settings;dirty=false;drawSettings();
+}
+// path such as "products.0.price" says where the value belongs in S
+const val=path=>path.split('.').reduce((o,k)=>o[k],S);
+const field=(label,path,type)=>`<label>${label}${type==='area'?`<textarea data-p="${path}" rows="2">${esc(val(path))}</textarea>`
+  :`<input data-p="${path}" ${type==='num'?'type="number" min="0" inputmode="numeric"':''} value="${esc(val(path))}">`}</label>`;
+const onoff=(label,path)=>`<label class="switch" style="display:flex"><input type="checkbox" data-p="${path}" style="width:26px;margin:0" ${val(path)?'checked':''}> ${label}</label>`;
+function drawSettings(){
+  $('settings').innerHTML=`
+  <div class="card"><h2>হেডিং ও অফার</h2>${field('উপরের অফার লাইন (খালি রাখলে দেখাবে না)','hero.banner')}${field('হেডিং','hero.title','area')}${field('ছোট লেখা','hero.subtitle','area')}${field('ছবির লিংক (https://…)','hero.image')}</div>
+  <div class="card"><h2>পণ্য ও দাম</h2>${S.products.map((p,i)=>`<div class="box"><b>${p.id==='combo'?'⭐ ':''}${esc(p.name)}</b>
+    <div class="two">${field('নাম','products.'+i+'.name')}${field('দাম (৳)','products.'+i+'.price','num')}${field('আগের দাম, কাটা দেখাবে (0 = নেই)','products.'+i+'.old_price','num')}</div>
+    ${field('বর্ণনা','products.'+i+'.desc')}${field('বাড়তি লেখা','products.'+i+'.note')}${field('অফার লেখা (সবুজ)','products.'+i+'.offer')}${onoff('পেজে দেখাও','products.'+i+'.active')}</div>`).join('')}</div>
+  <div class="card"><h2>ডেলিভারি</h2><div class="two">${field('ঢাকা জেলা (৳)','delivery.inside','num')}${field('ঢাকার বাইরে (৳)','delivery.outside','num')}${field('কত কেজিতে ফ্রি','delivery.free_kg','num')}${field('ফ্রি ডেলিভারির সাথে উপহার','delivery.gift')}</div>
+    <small>কেজির নিয়ম বদলালে উপরের অফার লাইন আর কম্বোর অফার লেখাও মিলিয়ে নিন।</small></div>
+  <div class="card"><h2>ভিডিও</h2><small>YouTube লিংক দিন (Shorts-ও চলবে)। উপরের ক্রমেই পেজে দেখাবে।</small>${S.videos.map((v,i)=>`<div class="box">
+    ${v.yt?`<img src="https://i.ytimg.com/vi/${esc(v.yt)}/mqdefault.jpg" alt="">`:''}
+    ${field('YouTube লিংক','videos.'+i+'.yt')}<div class="two">${field('নাম','videos.'+i+'.title')}${field('ছোট লেখা','videos.'+i+'.subtitle')}
+    <label>আকার<select data-p="videos.${i}.shape"><option value="wide" ${v.shape==='wide'?'selected':''}>চওড়া (সাধারণ ভিডিও)</option><option value="tall" ${v.shape==='tall'?'selected':''}>লম্বা (Shorts/Reels)</option></select></label>
+    ${field('কত সেকেন্ডে আবার শুরু (0 = পুরোটা)','videos.'+i+'.stop','num')}</div>
+    <div class="row" style="margin-top:8px;justify-content:flex-start"><button class="ghost" onclick="moveVideo(${i},-1)" ${i?'':'disabled'}>↑ উপরে</button><button class="ghost" onclick="moveVideo(${i},1)" ${i<S.videos.length-1?'':'disabled'}>↓ নিচে</button><button class="ghost" onclick="removeVideo(${i})">মুছুন</button></div></div>`).join('')}
+    <p><button class="ghost" onclick="addVideo()">+ নতুন ভিডিও</button></p></div>
+  <div class="card"><h2>ফেক অর্ডার</h2>${field('এক ইন্টারনেট (IP) থেকে ঘণ্টায় কয়টা অর্ডার (0 = সীমা নেই)','security.ip_limit','num')}${field('ব্লক করা মোবাইল নাম্বার বা IP (কমা দিয়ে)','security.blocked','area')}
+    <small>মোবাইল অপারেটরের এক IP অনেক গ্রাহক একসাথে ব্যবহার করে। আসল গ্রাহক আটকে গেলে সংখ্যাটা বাড়ান।</small></div>
+  <div class="savebar"><button onclick="saveSettings()" id="saveBtn">Save করুন</button><b id="saveMsg"></b></div>`;
+}
+$('settings').addEventListener('input',e=>{
+  const path=e.target.dataset.p;if(!path)return;
+  const keys=path.split('.'),last=keys.pop();
+  keys.reduce((o,k)=>o[k],S)[last]=e.target.type==='checkbox'?e.target.checked:e.target.value;
+  dirty=true;$('saveMsg').textContent='';
+});
+const redraw=()=>{dirty=true;drawSettings()};
+function addVideo(){S.videos.push({yt:'',title:'',subtitle:'',shape:'wide',stop:0});redraw()}
+function moveVideo(i,d){[S.videos[i],S.videos[i+d]]=[S.videos[i+d],S.videos[i]];redraw()}
+function removeVideo(i){if(confirm('ভিডিওটা পেজ থেকে সরাবেন?')){S.videos.splice(i,1);redraw()}}
+async function saveSettings(){
+  const b=$('saveBtn'),m=$('saveMsg');b.disabled=true;m.className='';m.textContent='Save হচ্ছে…';
+  try{
+    const r=await fetch('/api/admin/settings',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(S)});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||'Save হয়নি');
+    S=d.settings;dirty=false;drawSettings();$('saveMsg').textContent='✓ Save হয়েছে, পেজে এখনই দেখা যাবে';
+  }catch(e){b.disabled=false;m.className='err';m.textContent=e instanceof TypeError?'ইন্টারনেট সমস্যা, Save হয়নি':e.message}
+}
+addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
 load(); // shows login box if session cookie is absent/expired
 </script></body></html>

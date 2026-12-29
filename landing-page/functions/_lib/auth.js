@@ -1,6 +1,6 @@
 // Admin session: HMAC-signed cookie. Env: ADMIN_PASSWORD, SESSION_SECRET.
 const enc = new TextEncoder();
-async function hmac(secret, msg) {
+export async function hmac(secret, msg) {
   const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign('HMAC', key, enc.encode(msg));
   return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');

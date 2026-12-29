@@ -14,9 +14,15 @@ Meta Pixel + CAPI (PageView / ViewContent / AddToCart / InitiateCheckout /
 that sends the Meta **Purchase** (CAPI only, exactly once) when staff confirm
 after calling the buyer. The website never fires Purchase.
 
-Delivery rule: 3kg+ gur = free delivery + pithar chal; below that delivery
-charge ৳120 (config: `DELIVERY` in `public/index.html` and
-`functions/_lib/catalog.js` — keep both in sync; server is the source of truth).
+Products, prices, offers, delivery charges, heading and videos are edited in
+`/admin` → "দাম, অফার ও ভিডিও" and saved in the D1 table `settings` (created by the
+first save). Defaults: `functions/_lib/settings.js`. `functions/index.js` writes the
+current values and the Pixel ID into the page; the server prices every order again.
+
+Delivery: 3kg+ gur = free + pithar chal; below that ৳70 in Dhaka district and ৳120
+elsewhere. The page finds the district in the typed address
+(`functions/_lib/districts.js`: 64 districts with Bangla/English spellings), otherwise
+the buyer picks it.
 
 ## One-time setup (do all steps together)
 
@@ -83,15 +89,19 @@ Pages project `sobarbazar-gur` → Settings:
 - [ ] Double click / refresh / toggling again sends no second Purchase
 - [ ] A failed send shows **Failed** with a working Retry button
 - [ ] Order still saves when the CAPI token is wrong
-- [ ] Price change in `functions/_lib/catalog.js` + `public/index.html` updates page, total, saved order
+- [ ] Price change in `/admin` updates page, total, saved order
 - [ ] `META_TEST_EVENT_CODE` removed before going live
 - [ ] Tested on Android, iPhone, and the Facebook in-app browser
 
 ## Notes
-- Prices are calculated on the server (`functions/_lib/catalog.js`); the
-  browser total is display-only.
+- Prices are calculated on the server (`functions/_lib/catalog.js`). An order whose
+  total differs from what the buyer saw is refused and the page shows the new price.
+- AddToCart fires on every add and carries all selected products (ids, quantities,
+  value without delivery). PlaceOrder and Purchase use the full order total.
 - Phase 1 admin is single-password (no roles yet); `confirmed_by` is logged
-  as `admin` with timestamp. Content editing (products/hero/FAQ) is Phase 2 —
-  edit `public/index.html` and push for now.
-- Spam: honeypot field + max 10 orders/hour/IP; repeat phone within 24h is
-  flagged in admin, not blocked.
+  as `admin` with timestamp. Benefits/FAQ text is
+  still edited in `public/index.html`.
+- Fake orders (`functions/_lib/guard.js`): honeypot, signed page-load token (3 s to 24 h),
+  fake number patterns, links in name/address, one order per hour per phone and per IP
+  (IP limit and a block list are in `/admin`); over the limit the buyer is sent to WhatsApp.
+  Repeat phone within 24h is flagged in admin.

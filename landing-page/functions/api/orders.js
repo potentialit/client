@@ -1,31 +1,39 @@
 import { priceOrder, normalizePhone, validPhone, json, uid } from '../_lib/catalog.js';
 import { sendCapi, metaApiVersion } from '../_lib/capi.js';
+import { loadSettings, publicConfig } from '../_lib/settings.js';
+import { validFormToken, makeFormToken, clientIp, fakePhone, hasLink, isBlocked, bookOrder } from '../_lib/guard.js';
 
 export async function onRequestPost(context) {
   const { request, env } = context;
   let b; try { b = await request.json(); } catch { return json({ error: 'ভুল তথ্য পাঠানো হয়েছে' }, 400); }
   if (!b || typeof b !== 'object') return json({ error: 'ভুল তথ্য পাঠানো হয়েছে' }, 400);
   if (b.website_hp) return json({ error: 'spam' }, 400); // honeypot
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  if (!(await validFormToken(env, b.token)))
+    return json({ error: 'পেজটি রিফ্রেশ করে আবার চেষ্টা করুন', code: 'token', token: await makeFormToken(env) }, 400);
+  const ip = clientIp(request);
   const ua = request.headers.get('user-agent') || '';
-
-  // Rate limit: max 10 orders / hour / IP
-  const hourAgo = new Date(Date.now() - 3600e3).toISOString();
-  const rl = await env.DB.prepare('SELECT COUNT(*) c FROM rate_limits WHERE ip=? AND created_at>?').bind(ip, hourAgo).first();
-  if (rl && rl.c >= 10) return json({ error: 'অনেকবার চেষ্টা হয়েছে। কল করুন: 01411-466610' }, 429);
 
   const name = String(b.name || '').trim().slice(0, 100);
   const phone = normalizePhone(b.phone);
-  const address = String(b.address || '').trim().slice(0, 500);
+  let address = String(b.address || '').trim().slice(0, 500);
   if (name.length < 2) return json({ error: 'আপনার নাম দিন', field: 'name' }, 400);
-  if (!validPhone(phone)) return json({ error: 'সঠিক ১১ ডিজিটের মোবাইল নাম্বার দিন', field: 'phone' }, 400);
-  if (address.length < 8) return json({ error: 'সম্পূর্ণ ঠিকানা দিন', field: 'address' }, 400);
+  if (!validPhone(phone) || fakePhone(phone)) return json({ error: 'সঠিক ১১ ডিজিটের মোবাইল নাম্বার দিন', field: 'phone' }, 400);
+  if (address.length < 8 || hasLink(address)) return json({ error: 'সম্পূর্ণ ঠিকানা দিন', field: 'address' }, 400);
+  if (hasLink(name)) return json({ error: 'আপনার নাম দিন', field: 'name' }, 400);
 
+  const settings = await loadSettings(env);
   let priced;
-  try { priced = priceOrder(b.items); } catch (e) { return json({ error: e.message }, e.status || 400); }
+  try { priced = priceOrder(b.items, settings, b.district); } catch (e) { return json({ error: e.message, field: e.field }, e.status || 400); }
+  // The buyer must get exactly the total they saw. Prices may have changed while the page was open.
+  if (Number(b.expected_total) !== priced.total)
+    return json({ error: 'দাম আপডেট হয়েছে। নতুন সর্বমোট দেখে আবার অর্ডার করুন।', code: 'price', config: await publicConfig(env, settings) }, 409);
+  if (priced.district) address += ' — জেলা: ' + priced.district;
 
-  // Count only valid orders, so typos (or others on the same mobile IP) do not use up the limit.
-  await env.DB.prepare('INSERT INTO rate_limits (ip, created_at) VALUES (?,?)').bind(ip, new Date().toISOString()).run();
+  // Counted only for valid orders, so typos do not use up the limit.
+  const limited = () => json({ error: 'এই মোবাইল বা ইন্টারনেট থেকে একটু আগে একটি অর্ডার এসেছে। আরেকটি অর্ডার কনফার্ম করতে WhatsApp-এ মেসেজ দিন।', code: 'limit' }, 429);
+  if (isBlocked(settings.security.blocked, phone, ip)) return limited();
+  const unbook = await bookOrder(env, phone, ip, settings.security.ip_limit);
+  if (!unbook) return limited();
 
   const dayAgo = new Date(Date.now() - 24 * 3600e3).toISOString();
   const repeat = await env.DB.prepare('SELECT COUNT(*) c FROM orders WHERE phone=? AND created_at>?').bind(phone, dayAgo).first();
@@ -35,16 +43,22 @@ export async function onRequestPost(context) {
   const now = new Date().toISOString();
   const str = v => (typeof v === 'string' ? v.slice(0, 1000) : '');
   const utm = b.utm || {}, fbp = str(b.fbp), fbc = str(b.fbc), pageUrl = str(b.page_url);
-  await env.DB.prepare(`INSERT INTO orders
-    (id, created_at, name, phone, address, items_json, subtotal, delivery_charge, total, status, note,
-     utm_source, utm_medium, utm_campaign, utm_content, utm_term, fbclid, fbp, fbc, ip, user_agent,
-     page_url, place_order_event_id, purchase_event_id, repeat_24h)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
-    .bind(id, now, name, phone, address, JSON.stringify(priced.lines), priced.subtotal,
-      priced.delivery_charge, priced.total, 'New', '', str(utm.utm_source), str(utm.utm_medium),
-      str(utm.utm_campaign), str(utm.utm_content), str(utm.utm_term), str(b.fbclid), fbp,
-      fbc, ip, ua, pageUrl, placeEventId, 'purchase_' + id, repeat && repeat.c ? 1 : 0)
-    .run();
+  try {
+    await env.DB.prepare(`INSERT INTO orders
+      (id, created_at, name, phone, address, items_json, subtotal, delivery_charge, total, status, note,
+       utm_source, utm_medium, utm_campaign, utm_content, utm_term, fbclid, fbp, fbc, ip, user_agent,
+       page_url, place_order_event_id, purchase_event_id, repeat_24h)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+      .bind(id, now, name, phone, address, JSON.stringify(priced.lines), priced.subtotal,
+        priced.delivery_charge, priced.total, 'New', '', str(utm.utm_source), str(utm.utm_medium),
+        str(utm.utm_campaign), str(utm.utm_content), str(utm.utm_term), str(b.fbclid), fbp,
+        fbc, ip, ua, pageUrl, placeEventId, 'purchase_' + id, repeat && repeat.c ? 1 : 0)
+      .run();
+  } catch (e) {
+    console.error('order not saved', e);
+    await unbook().catch(() => {});
+    return json({ error: 'অর্ডার সেভ হয়নি, আবার চেষ্টা করুন' }, 500);
+  }
 
   // Runs after the response, so a slow Meta/WhatsApp/webhook never keeps the buyer waiting.
   context.waitUntil(Promise.all([
