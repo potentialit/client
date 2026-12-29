@@ -82,7 +82,7 @@ button:disabled{opacity:.6}
 <section class="card"><div class="vhead"><h2>ভিডিও রিভিউ</h2><small>যারা খেয়েছেন</small></div>
 <div class="vgrid">
 <!-- data-stop: YouTube end-screen cards start here (second), so loop before them. Remove it if the end screen is removed in YouTube Studio. -->
-<div class="vcard wide fresh" data-stop="32" data-id="KcNy4WznWbQ"><div class="vbox"><img src="https://i.ytimg.com/vi/KcNy4WznWbQ/maxresdefault.jpg" alt="">
+<div class="vcard wide fresh" data-stop="30" data-id="KcNy4WznWbQ"><div class="vbox"><img src="https://i.ytimg.com/vi/KcNy4WznWbQ/maxresdefault.jpg" alt="">
 <div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="KcNy4WznWbQ"></div>
 <i class="vdot"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></i>
 <button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: তামজিদ হাসান"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>অডিও শুনতে ট্যাপ করুন</span></button></div>
@@ -316,7 +316,7 @@ function initVideos(){
       card.classList.toggle('fresh',played<12);
       if(state===1&&t>.4)card.classList.add('live');
       if(card.classList.contains('native')||!v.keepPlaying){idle=0;return}
-      if(d>2&&t>Math.min(stop,d-.8)){card.classList.add('fresh');yt.seekTo(0,true);idle=played=0;return} // loop before YouTube's end screen appears
+      if(d>2&&t>Math.min(stop,d-1.2)){card.classList.add('fresh');yt.seekTo(0,true);idle=played=0;return} // loop before YouTube's end screen appears
       idle=t===lastTime?idle+1:0;lastTime=t;
       if(!idle||document.hidden)return;
       // Never seek during the first load: on a slow connection that would break it.
