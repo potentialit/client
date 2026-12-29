@@ -50,6 +50,7 @@ button{width:100%;background:linear-gradient(90deg,#15803d,#16a34a);box-shadow:0
 .vcard{flex:0 0 54%;min-width:0;scroll-snap-align:center}.vcard.wide{flex-basis:90%}
 .vnav{display:flex;align-items:center;justify-content:center;gap:14px}
 .vnav button{flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:#ea580c;box-shadow:0 4px 12px #ea580c44;font-size:30px;line-height:1}
+.warn{color:#b45309;font-weight:700}
 .vdots{display:flex;gap:4px}.vdots button{width:22px;height:32px;background:none;box-shadow:none}
 .vdots button::before{content:"";display:block;width:9px;height:9px;margin:auto;border-radius:9px;background:#e3c79a;transition:width .2s}
 .vdots button[aria-current=true]::before{width:20px;background:#ea580c}
@@ -68,12 +69,14 @@ button{width:100%;background:linear-gradient(90deg,#15803d,#16a34a);box-shadow:0
 .vsound span{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:7px;max-width:calc(100% - 20px);background:#000a;border:1px solid #ffffff40;border-radius:99px;padding:10px 14px;font-size:14px;line-height:1.25;text-align:left}
 .vsound svg{flex:none;width:18px;height:18px}
 .vsound:focus-visible{outline:3px solid #f59e0b;outline-offset:-3px}
-.vdot{position:absolute;left:50%;top:50%;z-index:4;display:grid;place-items:center;width:68px;height:68px;margin:-34px;border-radius:50%;background:#ea580c;color:#fff;box-shadow:0 6px 18px #0005;pointer-events:none;opacity:0;transition:opacity .35s}
-.vdot svg{width:30px;height:30px}.vdot .on,.vdot .go,.sound .vdot .off,.idle .vdot .off,.idle .vdot .on{display:none}.sound .vdot .on{display:block}
-.vcard.fresh .vdot{opacity:1;transition:none} /* covers YouTube's own play/pause icon for the first seconds */
-.vcard.native .vdot,.vcard:not(.idle) .vbox:has(.plyr--paused) .vdot{display:none}
-.vcard.idle .vdot{opacity:1}.idle .vdot .go{display:block;width:38px;height:38px}
+/* small round button: play on a waiting video, pause on a playing one */
+.vdot{position:absolute;right:6px;bottom:6px;z-index:6;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#000a;color:#fff;box-shadow:none}
+.vdot svg{width:22px;height:22px}.vdot .go,.idle .vdot .pa{display:none}.idle .vdot .go{display:block}
+.vcard.idle .vdot,.vcard.fresh .vdot{right:50%;bottom:50%;width:48px;height:48px;margin:-24px;background:#ea580c} /* centre: covers YouTube's own play/pause icon for the first seconds */
+.vdot:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.vcard.native .vdot,.vcard.sound:not(.fresh) .vdot,.vcard:not(.idle) .vbox:has(.plyr--paused) .vdot{display:none}
 .vcard.sound .vsound,.vcard.native .vsound{display:none}
+.vcard.idle .plyr__controls{display:none} /* a waiting video has only its play icon */
 .vcard.native .plyr__poster,.vcard.native .plyr__controls{display:none}.vcard.native .plyr__video-wrapper iframe{pointer-events:auto}
 .vcard:not(.wide) .plyr__progress__container{display:none}
 .vcard:not(.wide) .plyr__controls{justify-content:space-between}
@@ -130,9 +133,7 @@ button:disabled{opacity:.6}
 <div class="field"><label for="ph">মোবাইল নাম্বার</label>
 <input id="ph" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx"><div class="err" id="err-phone"></div></div>
 <div class="field"><label for="ad">সম্পূর্ণ ঠিকানা</label>
-<textarea id="ad" name="address" autocomplete="street-address" placeholder="বাসা/হোল্ডিং, রোড, এলাকা, জেলা"></textarea><div class="err" id="err-address"></div></div>
-<div class="field" id="districtField" hidden><label for="district">জেলা <small style="font-weight:400">(ঠিকানা থেকে নিজে মিলে যাবে, না মিললে বেছে নিন)</small></label>
-<select id="district"></select><div class="free" id="districtNote" aria-live="polite"></div><div class="err" id="err-district"></div></div>
+<textarea id="ad" name="address" autocomplete="street-address" placeholder="বাসা/হোল্ডিং, রোড, এলাকা, জেলা"></textarea><div class="free" id="districtNote" aria-live="polite"></div><div class="err" id="err-address"></div></div>
 <input class="hp" id="website_hp" name="website_hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <div class="err" id="err-items"></div>
 <button type="submit" id="submitBtn">ক্যাশ অন ডেলিভারিতে অর্ডার করুন</button>
@@ -200,7 +201,7 @@ document.querySelectorAll('[data-contact]').forEach(a=>a.addEventListener('click
 /* ---------- selection / totals ---------- */
 const sel={},qty={};      // product id -> selected? / how many
 let comboByHand=false;    // the visitor ticked the combo, so other products no longer replace it
-let district='',districtByHand=false,checkoutFired=false;
+let district='',addressDone=false,checkoutFired=false; // addressDone: an address is typed, even if no district was found in it
 const product=id=>CFG.products.find(p=>p.id===id);
 const selected=()=>CFG.products.filter(p=>sel[p.id]).map(p=>({id:p.id,qty:p.id==='combo'?1:qty[p.id]}));
 // The whole cart as Meta wants it. value = all selected products, without delivery.
@@ -213,8 +214,8 @@ function cart(){
 const addToCart=()=>track('AddToCart',cart());
 function totals(){
   const subtotal=cart().value,kg=selected().reduce((n,i)=>n+i.qty*product(i.id).kg,0),d=CFG.delivery;
-  // delivery null = not known until the address gives the district
-  const delivery=!subtotal||kg>=d.free_kg?0:!district?null:district==='dhaka'?d.inside:d.outside;
+  // delivery null = no address yet. An address without a known district pays the Dhaka charge, with a note.
+  const delivery=!subtotal||kg>=d.free_kg?0:!district&&!addressDone?null:!district||district==='dhaka'?d.inside:d.outside;
   return{subtotal,delivery,total:subtotal+(delivery||0)};
 }
 function calc(){
@@ -227,9 +228,10 @@ function calc(){
   $('total').textContent=total;
   $('stickyBtn').textContent=t.subtotal?'অর্ডার করুন — সর্বমোট '+total:'অর্ডার করুন';
   $('submitBtn').textContent='ক্যাশ অন ডেলিভারিতে অর্ডার করুন'+(t.subtotal&&t.delivery!==null?' — '+tk(t.total):'');
-  $('districtField').hidden=!t.subtotal||selected().reduce((n,i)=>n+i.qty*product(i.id).kg,0)>=d.free_kg;
   const name=district&&CFG.districts.find(x=>x[0]===district)[1];
-  $('districtNote').textContent=name&&t.delivery!==null?'📍 '+name+': ডেলিভারি '+tk(t.delivery)+', সর্বমোট '+tk(t.total):'';
+  $('districtNote').className=name?'free':'warn';
+  $('districtNote').textContent=!t.delivery?'':name?'📍 '+name+': ডেলিভারি '+tk(t.delivery)+', সর্বমোট '+tk(t.total)
+    :'⚠️ জেলার নাম মেলেনি, বানান ভুল হতে পারে। আপাতত ডেলিভারি '+tk(t.delivery)+' ধরা হয়েছে। জেলার বানান ঠিক করলে চার্জ নিজে আপডেট হবে।';
   CFG.products.forEach(p=>{const b=$('c-'+p.id);b.checked=!!sel[p.id];b.closest('.pkg').classList.toggle('sel',!!sel[p.id]);
     if($('q-'+p.id))$('q-'+p.id).textContent=bn(qty[p.id])+' কেজি'});
 }
@@ -293,13 +295,15 @@ function matchDistrict(address){
   if(hit)return hit[1];
   return placeRules.areas.some(([,re])=>{re.lastIndex=0;return re.test(text)})?'dhaka':'';
 }
-$('ad').addEventListener('input',()=>{
-  if(districtByHand)return;
-  district=matchDistrict($('ad').value);$('district').value=district;
-  if(district)setErr('district','');
+let typing;
+function readAddress(done){
+  const long=$('ad').value.trim().length>=8;
+  district=matchDistrict($('ad').value);
+  addressDone=long&&(done||addressDone);
   calc();
-});
-$('district').addEventListener('change',()=>{district=$('district').value;districtByHand=!!district;setErr('district','');calc()});
+}
+// The "district not found" note waits for a pause, so it does not appear in the middle of a word.
+$('ad').addEventListener('input',()=>{readAddress(false);clearTimeout(typing);typing=setTimeout(readAddress,1200,true)});
 
 /* ---------- page start ---------- */
 function applyConfig(){
@@ -313,11 +317,13 @@ function applyConfig(){
 }
 function renderVideos(){
   $('videos').hidden=!CFG.videos.length;
-  const icon=on=>'<svg'+(on===null?'':' class="'+(on?'on':'off')+'"')+' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="'+(on?'M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13':'m16 9 6 6m0-6-6 6')+'"/></svg>';
+  const muted='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>';
+  const shape=(name,d)=>'<svg class="'+name+'" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+d+'"/></svg>';
   $('vtrack').innerHTML=CFG.videos.map((v,i)=>'<div class="vcard fresh '+(v.shape==='wide'?'wide':'')+(i?' idle':'')+'" data-id="'+v.yt+'" data-stop="'+(v.stop||'')+'"><div class="vbox">'+
     '<img src="https://i.ytimg.com/vi/'+v.yt+'/maxresdefault.jpg" alt="">'+
-    '<div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="'+v.yt+'"></div><i class="vdot">'+icon(false)+icon(true)+'<svg class="go" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i>'+
-    '<button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: '+esc(v.title)+'"><span>'+icon(null)+(v.shape==='wide'?'অডিও শুনতে ট্যাপ করুন':'অডিও শুনুন')+'</span></button></div>'+
+    '<div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="'+v.yt+'"></div>'+
+    '<button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: '+esc(v.title)+'"><span>'+muted+(v.shape==='wide'?'অডিও শুনতে ট্যাপ করুন':'অডিও শুনুন')+'</span></button>'+
+    '<button type="button" class="vdot" aria-label="ভিডিও চালান বা থামান: '+esc(v.title)+'">'+shape('go','M8 5v14l11-7z')+shape('pa','M7 5h3.5v14H7zM13.5 5H17v14h-3.5z')+'</button></div>'+
     '<p class="vcap">'+esc(v.title)+'<small>'+esc(v.subtitle)+'</small></p></div>').join('');
   $('vtrack').querySelectorAll('.vbox>img').forEach(i=>i.addEventListener('error',()=>{i.src=i.src.replace('maxresdefault','hqdefault')},{once:true}));
   // carousel: swipe, arrows and dots
@@ -338,7 +344,6 @@ function renderVideos(){
 }
 function start(){
   if(product('combo'))sel.combo=true; // combo is preselected
-  $('district').innerHTML='<option value="">জেলা বেছে নিন</option>'+CFG.districts.map(d=>'<option value="'+d[0]+'">'+d[1]+'</option>').join('');
   applyConfig();
   startPixel();
   renderVideos();
@@ -347,13 +352,13 @@ function start(){
 
 /* ---------- video reviews (Plyr + YouTube) ----------
    Only the first video plays by itself, muted. The others wait behind their photo: a tap on the play icon plays
-   one muted, a tap on "অডিও শুনুন" plays it with sound. One video plays at a time, and only while on screen. */
+   one muted, a tap on "অডিও শুনুন" plays it with sound, and the small pause icon stops it. One video plays at a time, and only while on screen. */
 function initVideos(){
   if(!window.Plyr)return;
   const all=[];
   const setup=card=>{
     const wide=card.classList.contains('wide');
-    // sound = the visitor asked for audio here; keepPlaying = the visitor has not paused it
+    // sound = the visitor asked for audio here; keepPlaying = the visitor has not paused it; halted = stopped with the pause icon
     const first=card===cards[0];
     const v={ready:false,sound:false,keepPlaying:first,visible:false};let idle=0,lastTime=-1,played=0;
     const stop=Number(card.dataset.stop)||Infinity;
@@ -369,7 +374,7 @@ function initVideos(){
     v.start=sound=>{
       all.forEach(o=>{if(o!==v)o.stop()});
       card.classList.remove('idle');
-      v.keepPlaying=true;v.setSound(sound);
+      v.halted=false;v.keepPlaying=true;v.setSound(sound);
       if(!v.ready)return;
       player.play();
       // Some phones refuse to play with sound when the tap was outside YouTube's frame:
@@ -380,12 +385,15 @@ function initVideos(){
       v.start(!card.classList.contains('idle')||!!e.target.closest('span')||e.detail===0); // detail 0 = keyboard / screen reader
       card.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
     });
+    card.querySelector('.vdot').addEventListener('click',()=>{
+      if(card.classList.contains('idle'))v.start(false);else{v.stop();v.halted=true}
+    });
     player.on('ready',()=>{v.ready=true;player.muted=true;if(v.sound)v.start(true);else if(v.visible&&v.keepPlaying)player.play()});
     v.show=on=>{
       if(v.visible===on)return;
       v.visible=on;
       if(!on)v.stop();
-      else if(first&&!all.some(o=>o.keepPlaying&&o.visible&&o!==v)){v.keepPlaying=true;card.classList.remove('idle');if(v.ready)player.play()}
+      else if(first&&!v.halted&&!all.some(o=>o.keepPlaying&&o.visible&&o!==v)){v.keepPlaying=true;card.classList.remove('idle');if(v.ready)player.play()}
     };
     player.on('statechange',()=>{if(v.ready&&!v.sound)player.embed.mute()});
     player.on('volumechange',()=>{if(v.ready&&v.sound&&player.muted)v.setSound(false)});
@@ -437,17 +445,16 @@ const waLink=lines=>'https://wa.me/8801411466610?text='+encodeURIComponent(lines
 $('orderForm').addEventListener('submit',async e=>{
   e.preventDefault();
   if(!CFG)return;
-  ['name','phone','address','items','district'].forEach(f=>setErr(f,''));
+  ['name','phone','address','items'].forEach(f=>setErr(f,''));
   $('limitBox').hidden=true;
   const items=selected(),name=$('nm').value.trim(),phone=normalizePhone($('ph').value),address=$('ad').value.trim();
-  if(!district)$('ad').dispatchEvent(new Event('input')); // address filled in by the browser
+  clearTimeout(typing);readAddress(true); // also covers an address filled in by the browser
   let bad='';
   const wrong=(field,msg,input)=>{setErr(field,msg);bad=bad||input};
   if(!items.length)wrong('items','আগে গুড় সিলেক্ট করুন','items');
   if(name.length<2)wrong('name','আপনার নাম দিন','nm');
   if(!/^01[3-9][0-9]{8}$/.test(phone))wrong('phone','সঠিক ১১ ডিজিটের মোবাইল নাম্বার দিন','ph');
   if(address.length<8)wrong('address','সম্পূর্ণ ঠিকানা দিন','ad');
-  if(items.length&&totals().delivery===null)wrong('district','ডেলিভারি চার্জের জন্য আপনার জেলা বেছে নিন','district');
   if(bad){$(bad).scrollIntoView({block:'center',behavior:'smooth'});return}
   const btn=$('submitBtn');btn.disabled=true;btn.textContent='অর্ডার পাঠানো হচ্ছে…';
   const utm={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(k=>utm[k]=qs.get(k)||'');

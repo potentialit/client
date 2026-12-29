@@ -21,8 +21,9 @@ current values and the Pixel ID into the page; the server prices every order aga
 
 Delivery: 3kg+ gur = free + pithar chal; below that ৳70 in Dhaka district and ৳120
 elsewhere. The page finds the district in the typed address
-(`functions/_lib/districts.js`: 64 districts with Bangla/English spellings), otherwise
-the buyer picks it.
+(`functions/_lib/districts.js`: 64 districts with Bangla/English spellings). When none
+matches, the Dhaka charge is used, the buyer sees a note about the spelling, and the
+order's address is marked "জেলা মেলেনি" for the call.
 
 ## One-time setup (do all steps together)
 
