@@ -45,6 +45,7 @@ button{width:100%;background:linear-gradient(90deg,#15803d,#16a34a);box-shadow:0
 .vbox .plyr button{width:auto;box-shadow:none}
 .vbox .plyr__video-wrapper{background:none}
 .vbox .plyr__poster{background-size:cover}
+.vbox .plyr--paused .plyr__poster{display:block!important;opacity:1} /* on pause: our photo, not YouTube's suggestions */
 .vbox iframe{height:calc(100% + 200px)!important;top:-100px!important} /* pushes YouTube's own title/logo bars outside the frame */
 .vsound{position:absolute;inset:0;z-index:5;width:100%;padding:0;border-radius:0;background:none;box-shadow:none}
 .vsound span{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:7px;max-width:calc(100% - 20px);background:#000a;border:1px solid #ffffff40;border-radius:99px;padding:7px 13px;font-size:14px;line-height:1.25;text-align:left}
@@ -115,25 +116,25 @@ button:disabled{opacity:.6}
 <span><b>⭐ ৩ কেজি কম্বো</b> — ঝোলা ১কেজি + পাটালি ১কেজি + চকলেট ১কেজি<br>
 <span class="price">৳১,৪৯০</span> <s>৳১,৫৪৭</s><br><small>তিন ধরনের স্বাদ একসাথে — সবচেয়ে বেশি বিক্রিত</small><br><small class="free">🎁 ফ্রি ডেলিভারি + পিঠার চাল</small></span></label></div>
 <div id="items"><div class="pkg" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-jhola" onchange="calc()" class="chk"><span><b>নলেন ঝোলা গুড়</b><br><small>রুটি, পায়েস, পিঠায় সেরা</small><br><span class="price">৳৪৯৯</span> / কেজি</span></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-jhola" class="chk"><span><b>নলেন ঝোলা গুড়</b><br><small>রুটি, পায়েস, পিঠায় সেরা</small><br><span class="price">৳৪৯৯</span> / কেজি</span></div>
 <div style="display:flex;align-items:center;gap:8px">
 <button type="button" onclick="ch('jhola',-1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#8a4b12;font-size:20px">−</button>
 <b id="q-jhola" style="min-width:52px;text-align:center">১ কেজি</b>
 <button type="button" onclick="ch('jhola',1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#ea580c;font-size:20px">+</button>
 </div></div><div class="pkg" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-patali" onchange="calc()" class="chk"><span><b>পাটালি গুড়</b><br><small>সরাসরি খাওয়া আর চায়ে</small><br><span class="price">৳৪৯৯</span> / কেজি</span></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-patali" class="chk"><span><b>পাটালি গুড়</b><br><small>সরাসরি খাওয়া আর চায়ে</small><br><span class="price">৳৪৯৯</span> / কেজি</span></div>
 <div style="display:flex;align-items:center;gap:8px">
 <button type="button" onclick="ch('patali',-1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#8a4b12;font-size:20px">−</button>
 <b id="q-patali" style="min-width:52px;text-align:center">১ কেজি</b>
 <button type="button" onclick="ch('patali',1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#ea580c;font-size:20px">+</button>
 </div></div><div class="pkg" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-chocolate" onchange="calc()" class="chk"><span><b>চকলেট গুড়</b><br><small>ভাপা পিঠা আর চায়ে দারুণ</small><br><span class="price">৳৫৪৯</span> / কেজি</span></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-chocolate" class="chk"><span><b>চকলেট গুড়</b><br><small>ভাপা পিঠা আর চায়ে দারুণ</small><br><span class="price">৳৫৪৯</span> / কেজি</span></div>
 <div style="display:flex;align-items:center;gap:8px">
 <button type="button" onclick="ch('chocolate',-1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#8a4b12;font-size:20px">−</button>
 <b id="q-chocolate" style="min-width:52px;text-align:center">১ কেজি</b>
 <button type="button" onclick="ch('chocolate',1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#ea580c;font-size:20px">+</button>
 </div></div><div class="pkg" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-atap" onchange="calc()" class="chk"><span><b>আতপ চালের গুড়া</b><br><small>পিঠার জন্য একসাথে নিন</small><br><span class="price">৳৭৫</span> / কেজি</span></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="c-atap" class="chk"><span><b>আতপ চালের গুড়া</b><br><small>পিঠার জন্য একসাথে নিন</small><br><span class="price">৳৭৫</span> / কেজি</span></div>
 <div style="display:flex;align-items:center;gap:8px">
 <button type="button" onclick="ch('atap',-1)" style="width:44px;height:44px;padding:0;border-radius:50%;background:#8a4b12;font-size:20px">−</button>
 <b id="q-atap" style="min-width:52px;text-align:center">১ কেজি</b>
@@ -217,9 +218,13 @@ fetch('/api/config').then(r=>r.json()).then(cfg=>{
 document.querySelectorAll('[data-contact]').forEach(a=>a.addEventListener('click',()=>track('Contact')));
 
 /* ---------- selection / totals ---------- */
-let addToCartFired=false,checkoutFired=false;
-function firstChange(){if(!addToCartFired&&selected().length){addToCartFired=true;
-  track('AddToCart',{value:totals().total,currency:'BDT',content_ids:selected().map(i=>i.id),content_type:'product'})}}
+let checkoutFired=false;
+// Fires at once for every product the visitor adds (value = that product only, without delivery).
+function addToCart(id,quantity){
+  const price=id==='combo'?COMBO_PRICE:PRODUCTS.find(p=>p.id===id).price;
+  track('AddToCart',{value:price*quantity,currency:'BDT',content_ids:[id],content_type:'product',
+    contents:[{id,quantity,item_price:price}]});
+}
 function selected(){
   const items=[];
   if($('combo').checked)items.push({id:'combo',qty:1});
@@ -243,16 +248,23 @@ function calc(){
   PRODUCTS.forEach(p=>$('c-'+p.id).closest('.pkg').classList.toggle('sel',$('c-'+p.id).checked));
 }
 function ch(id,d){
-  qty[id]=Math.max(1,Math.min(20,qty[id]+d));
+  const before=qty[id],box=$('c-'+id);
+  qty[id]=Math.max(1,Math.min(20,before+d));
   $('q-'+id).textContent=bn(qty[id])+' কেজি';
-  if(d>0&&!$('c-'+id).checked){$('c-'+id).checked=true;$('combo').checked=false} // + selects item, unticks combo
-  firstChange();calc();
+  if(d>0&&!box.checked){box.checked=true;$('combo').checked=false;addToCart(id,qty[id])} // + selects item, unticks combo
+  else if(box.checked&&qty[id]>before)addToCart(id,qty[id]-before);
+  calc();
 }
-PRODUCTS.forEach(p=>$('c-'+p.id).addEventListener('change',()=>{
-  if($('c-'+p.id).checked)$('combo').checked=false; // selecting a single item unticks the combo
-  firstChange();calc();
-}));
-$('combo').addEventListener('change',()=>{firstChange();calc()});
+PRODUCTS.forEach(p=>{
+  const box=$('c-'+p.id);
+  box.addEventListener('change',()=>{
+    if(box.checked){$('combo').checked=false;addToCart(p.id,qty[p.id])} // selecting a single item unticks the combo
+    calc();
+  });
+  // The whole card selects the product, not only the small checkbox.
+  box.closest('.pkg').addEventListener('click',e=>{if(e.target!==box&&!e.target.closest('button'))box.click()});
+});
+$('combo').addEventListener('change',()=>{if($('combo').checked)addToCart('combo',1);calc()});
 calc();
 
 /* ---------- video reviews (Plyr + YouTube) ----------
@@ -261,27 +273,40 @@ function initVideos(){
   if(!window.Plyr)return;
   const all=[];
   document.querySelectorAll('.vcard').forEach(card=>{
-    const wide=card.classList.contains('wide');let ready=false,wantSound=false,heard=false;
-    const player=new Plyr(card.querySelector('.vplayer'),{
-      controls:['play','progress','mute','fullscreen'],iconUrl:'/vendor/plyr-3.8.5/plyr.svg',
-      ratio:wide?'16:9':'3:4',autoplay:true,muted:true,loop:{active:true},storage:{enabled:false},
+    const wide=card.classList.contains('wide');
+    // sound = the visitor asked for audio here; keepPlaying = the visitor has not paused it
+    const v={ready:false,sound:false,keepPlaying:true};let heard=false,idle=0,lastTime=-1;
+    const player=v.player=new Plyr(card.querySelector('.vplayer'),{
+      controls:['play-large','play','progress','mute','fullscreen'],iconUrl:'/vendor/plyr-3.8.5/plyr.svg',
+      ratio:wide?'16:9':'3:4',autoplay:true,muted:true,storage:{enabled:false},keyboard:{focused:false,global:false},
       youtube:{rel:0,playsinline:1,iv_load_policy:3,modestbranding:1}});
-    const soundOn=()=>{
-      all.forEach(o=>{if(o.player!==player&&o.isReady())o.player.muted=true});
+    v.setSound=on=>{v.sound=on;card.classList.toggle('sound',on);if(v.ready&&player.muted===on)player.muted=!on};
+    const listen=()=>{
+      all.forEach(o=>{if(o!==v)o.setSound(false)});
+      v.keepPlaying=true;v.setSound(true);
+      if(!v.ready)return;
       if(!heard){heard=true;player.currentTime=0} // first listen starts from the beginning
-      player.muted=false;player.volume=1;player.play();
-      card.classList.add('sound');
+      player.play();
       // Some phones stop the video when sound is switched on from outside YouTube's frame:
       // then let the next tap go straight to YouTube.
-      setTimeout(()=>{if(card.classList.contains('sound')&&player.paused&&!userPaused)card.classList.add('native')},2500);
+      setTimeout(()=>{if(v.sound&&v.keepPlaying&&player.embed.getPlayerState()!==1&&player.embed.getPlayerState()!==3)card.classList.add('native')},2500);
     };
-    let userPaused=false;
-    player.on('ready',()=>{ready=true;player.muted=!wantSound;player.play();if(wantSound)soundOn()});
-    player.on('timeupdate',()=>{if(player.currentTime>.4)card.classList.add('live')});
-    player.on('volumechange',()=>card.classList.toggle('sound',!player.muted));
-    player.elements.container?.addEventListener('click',()=>{userPaused=true},true);
-    card.querySelector('.vsound').addEventListener('click',()=>{userPaused=false;ready?soundOn():wantSound=true});
-    all.push({player,isReady:()=>ready});
+    card.querySelector('.vsound').addEventListener('click',listen);
+    player.on('ready',()=>{v.ready=true;player.muted=true;player.play();if(v.sound)listen()});
+    player.on('volumechange',()=>{if(v.ready&&v.sound===player.muted)player.muted?v.setSound(false):listen()});
+    player.elements.container.addEventListener('click',()=>setTimeout(()=>{v.keepPlaying=!player.paused},200));
+    // YouTube can unmute, stall or stop a looping video by itself, so check it twice a second.
+    setInterval(()=>{
+      const yt=player.embed;if(!v.ready||!yt||!yt.getPlayerState)return;
+      const state=yt.getPlayerState(),t=yt.getCurrentTime()||0,d=yt.getDuration()||0;
+      if(!v.sound&&!yt.isMuted())yt.mute();
+      if(state===1&&t>.4)card.classList.add('live');
+      if(card.classList.contains('native')||!v.keepPlaying){idle=0;return}
+      if(d>2&&t>d-.8){yt.seekTo(0,true);idle=0;return} // loop before YouTube's end screen appears
+      idle=t===lastTime?idle+1:0;lastTime=t;
+      if(idle&&idle%12===0&&!document.hidden){if(state===3)yt.seekTo(t+.1,true);yt.playVideo()}
+    },500);
+    all.push(v);
   });
 }
 if(document.readyState==='complete')initVideos();else addEventListener('load',initVideos);
