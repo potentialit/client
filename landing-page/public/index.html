@@ -9,6 +9,8 @@
 <meta property="og:image" content="https://cdn.sohozpro.com/5235a6f4-e7d3-46eb-bf95-31c6ca0c8203/1798096034273-30c3dfec.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap">
+<link rel="stylesheet" href="/vendor/plyr-3.8.5/plyr.css">
+<script defer src="/vendor/plyr-3.8.5/plyr.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;font-family:'Hind Siliguri',system-ui,sans-serif}
 body{background:linear-gradient(180deg,#fff3dd,#fffaf0 40%,#fdf6e9);color:#2b1a08;line-height:1.6}
@@ -30,15 +32,30 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
 input,textarea{width:100%;padding:13px;border:1px solid #d9c49a;border-radius:10px;margin:6px 0;font-size:16px;background:#fff;color:#2b1a08}
 button{width:100%;background:linear-gradient(90deg,#15803d,#16a34a);box-shadow:0 6px 16px #16a34a44;color:#fff;border:0;padding:16px;border-radius:12px;font-size:19px;font-weight:800;cursor:pointer}
 .faq p{margin:10px 0}.foot{text-align:center;padding:24px;background:#4a2408;color:#f5deb8;border-radius:16px 16px 0 0;font-size:14px}
-.cwrap{position:relative}
-.cbtn{position:absolute;top:45%;transform:translateY(-50%);z-index:3;padding:0;line-height:1;background:#fff;border:2px solid #ea580c;color:#ea580c;width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 2px 10px #0003}
-.cbtn.l{left:6px}.cbtn.r{right:6px}.carousel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;-webkit-overflow-scrolling:touch}
-.carousel>*{flex:0 0 78%;scroll-snap-align:center}
-.carousel img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;display:block}
-.vwrap{position:relative;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 6px 20px #0003;aspect-ratio:9/16}
-.vwrap iframe{width:100%;height:100%;border:0;display:block}
-.vtap{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 16px;border-radius:99px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;z-index:2}
-.vlabel{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,#000d);color:#fff;padding:26px 14px 12px;font-weight:700;pointer-events:none}.sticky{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#fff;padding:10px;box-shadow:0 -2px 10px #0002}
+.vhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:14px}
+.vhead h2{margin:0;line-height:1.3}.vhead small{color:#b45309;font-weight:700}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}
+.vcard{min-width:0}.vcard.wide{grid-column:1/-1}
+@media(min-width:640px){.vcard.wide{grid-column:auto}}
+.vbox{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#2b1a08;box-shadow:0 8px 22px #4a240833;--plyr-color-main:#ea580c}
+.wide .vbox{aspect-ratio:16/9}
+.vbox>img{position:absolute;inset:0;z-index:4;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .4s}
+.vcard.live .vbox>img,.vcard.native .vbox>img{opacity:0} /* cover photo stays until the video really plays */
+.vbox .plyr{position:absolute;inset:0;height:100%;min-width:0;background:none}
+.vbox .plyr button{width:auto;box-shadow:none}
+.vbox .plyr__video-wrapper{background:none}
+.vbox .plyr__poster{background-size:cover}
+.vbox iframe{height:calc(100% + 200px)!important;top:-100px!important} /* pushes YouTube's own title/logo bars outside the frame */
+.vsound{position:absolute;inset:0;z-index:5;width:100%;padding:0;border-radius:0;background:none;box-shadow:none}
+.vsound span{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:7px;max-width:calc(100% - 20px);background:#000a;border:1px solid #ffffff40;border-radius:99px;padding:7px 13px;font-size:14px;line-height:1.25;text-align:left}
+.vsound svg{flex:none;width:18px;height:18px}
+.vsound:focus-visible{outline:3px solid #f59e0b;outline-offset:-3px}
+.vcard.sound .vsound,.vcard.native .vsound{display:none}
+.vcard.native .plyr__poster,.vcard.native .plyr__controls{display:none}.vcard.native .plyr__video-wrapper iframe{pointer-events:auto}
+.vcard:not(.wide) .plyr__progress__container{display:none}
+.vcard:not(.wide) .plyr__controls{justify-content:space-between}
+.vcap{margin-top:8px;font-weight:700;line-height:1.4;color:#4a2408}.vcap small{display:block;font-weight:400;color:#7a5c33}
+.sticky{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#fff;padding:10px;box-shadow:0 -2px 10px #0002}
 .sticky a{display:block;background:linear-gradient(90deg,#f59e0b,#ea580c);color:#fff;text-align:center;padding:14px;border-radius:10px;font-weight:800;text-decoration:none}
 body{padding-bottom:80px}
 .chk{width:28px;height:28px;min-width:28px;margin-top:4px;accent-color:#ea580c}
@@ -57,15 +74,26 @@ button:disabled{opacity:.6}
 <img src="https://cdn.sohozpro.com/5235a6f4-e7d3-46eb-bf95-31c6ca0c8203/1798096034273-30c3dfec.webp" alt="রাজশাহীর খাঁটি খেজুরের গুড়" style="width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:14px;margin:12px 0;display:block"><a class="cta" href="#order">অর্ডার করুন — ৩ কেজি কম্বো ১,৪৯০ টাকা</a>
 </section>
 
-<section class="card"><h2>ভিডিও রিভিউ</h2><p style="margin-bottom:12px">ক্রিয়েটরদের রিভিউ</p><div class="cwrap"><button class="cbtn l" onclick="slide(this,-1)">‹</button><div class="carousel"><div class="vwrap"><iframe src="https://www.youtube.com/embed/KcNy4WznWbQ?autoplay=1&mute=1&loop=1&playlist=KcNy4WznWbQ&playsinline=1&rel=0&modestbranding=1&controls=1&enablejsapi=1" allow="autoplay;encrypted-media" allowfullscreen loading="lazy"></iframe>
-<div class="vtap" onclick="unmuteYT(this)">🔇 অডিও শুনতে ট্যাপ করুন</div>
-<div class="vlabel">খাঁটি গুড়ের রিভিউ</div></div><div class="vwrap"><iframe src="https://www.youtube.com/embed/9EWEHfD6zw4?autoplay=1&mute=1&loop=1&playlist=9EWEHfD6zw4&playsinline=1&rel=0&modestbranding=1&controls=1&enablejsapi=1" allow="autoplay;encrypted-media" allowfullscreen loading="lazy"></iframe>
-<div class="vtap" onclick="unmuteYT(this)">🔇 অডিও শুনতে ট্যাপ করুন</div>
-<div class="vlabel">৩ কেজি কম্বো আনবক্সিং</div></div><div class="vwrap"><iframe src="https://www.youtube.com/embed/qZOjwxC7BpA?autoplay=1&mute=1&loop=1&playlist=qZOjwxC7BpA&playsinline=1&rel=0&modestbranding=1&controls=1&enablejsapi=1" allow="autoplay;encrypted-media" allowfullscreen loading="lazy"></iframe>
-<div class="vtap" onclick="unmuteYT(this)">🔇 অডিও শুনতে ট্যাপ করুন</div>
-<div class="vlabel">চকলেট গুড় টেস্ট</div></div><div class="vwrap"><iframe src="https://www.youtube.com/embed/zoLImexZM-k?autoplay=1&mute=1&loop=1&playlist=zoLImexZM-k&playsinline=1&rel=0&modestbranding=1&controls=1&enablejsapi=1" allow="autoplay;encrypted-media" allowfullscreen loading="lazy"></iframe>
-<div class="vtap" onclick="unmuteYT(this)">🔇 অডিও শুনতে ট্যাপ করুন</div>
-<div class="vlabel">পাটালি গুড় রিভিউ</div></div></div><button class="cbtn r" onclick="slide(this,1)">›</button></div><p style="text-align:center;color:#7a5c33">👉 পাশে টেনে আরও ভিডিও দেখুন</p></section><section class="card"><h2>🎁 ৩ কেজি কম্বোতে যা যা পাচ্ছেন</h2>
+<section class="card"><div class="vhead"><h2>ভিডিও রিভিউ</h2><small>যারা খেয়েছেন</small></div>
+<div class="vgrid">
+<div class="vcard wide"><div class="vbox"><img src="https://i.ytimg.com/vi/KcNy4WznWbQ/maxresdefault.jpg" alt="">
+<div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="KcNy4WznWbQ"></div>
+<button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: তামজিদ হাসান"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>অডিও শুনতে ট্যাপ করুন</span></button></div>
+<p class="vcap">তামজিদ হাসান<small>জনপ্রিয় ইসলামী কণ্ঠশিল্পী</small></p></div>
+<div class="vcard wide"><div class="vbox"><img src="https://i.ytimg.com/vi/9EWEHfD6zw4/maxresdefault.jpg" alt="">
+<div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="9EWEHfD6zw4"></div>
+<button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: মহিউদ্দিন খান"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>অডিও শুনতে ট্যাপ করুন</span></button></div>
+<p class="vcap">মহিউদ্দিন খান<small>আমাদের গুড় খেয়ে মুগ্ধ</small></p></div>
+<div class="vcard"><div class="vbox"><img src="https://i.ytimg.com/vi/qZOjwxC7BpA/maxresdefault.jpg" alt="">
+<div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="qZOjwxC7BpA"></div>
+<button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: গুড় নিয়ে কাড়াকাড়ি"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>অডিও শুনুন</span></button></div>
+<p class="vcap">গুড় নিয়ে কাড়াকাড়ি<small>এত স্বাদ যে সবাই একসাথে</small></p></div>
+<div class="vcard"><div class="vbox"><img src="https://i.ytimg.com/vi/zoLImexZM-k/maxresdefault.jpg" alt="">
+<div class="vplayer" data-plyr-provider="youtube" data-plyr-embed-id="zoLImexZM-k"></div>
+<button type="button" class="vsound" aria-label="অডিও শুনতে ট্যাপ করুন: সবারবাজার পরিবার"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6m0-6-6 6"/></svg>অডিও শুনুন</span></button></div>
+<p class="vcap">সবারবাজার পরিবার<small>একসাথে গুড় খাওয়ার আনন্দ</small></p></div>
+</div></section>
+<section class="card"><h2>🎁 ৩ কেজি কম্বোতে যা যা পাচ্ছেন</h2>
 <table><tr><td>সারাদেশে ক্যাশ অন ডেলিভারি</td><td class="free">হাতে পেয়ে টাকা</td></tr>
 <tr><td>ঝোলা + পাটালি + চকলেট — ৩ ধরনের গুড় একসাথে</td><td class="free">এক প্যাকেজে</td></tr></table></section>
 
@@ -227,10 +255,36 @@ PRODUCTS.forEach(p=>$('c-'+p.id).addEventListener('change',()=>{
 $('combo').addEventListener('change',()=>{firstChange();calc()});
 calc();
 
-/* ---------- carousel / video ---------- */
-function slide(btn,dir){const c=btn.parentElement.querySelector(".carousel");c.scrollBy({left:dir*c.clientWidth*0.85,behavior:"smooth"})}
-const YT_VIDEOS=["KcNy4WznWbQ","9EWEHfD6zw4","qZOjwxC7BpA","zoLImexZM-k"];
-function unmuteYT(el){const f=el.parentElement.querySelector('iframe');if(f)f.contentWindow.postMessage(JSON.stringify({event:'command',func:'unMute',args:[]}),'*');el.textContent='🔊 অডিও চলছে';setTimeout(()=>el.remove(),1500)}
+/* ---------- video reviews (Plyr + YouTube) ----------
+   All videos start muted when the page has loaded. A tap turns on the sound of that video only. */
+function initVideos(){
+  if(!window.Plyr)return;
+  const all=[];
+  document.querySelectorAll('.vcard').forEach(card=>{
+    const wide=card.classList.contains('wide');let ready=false,wantSound=false,heard=false;
+    const player=new Plyr(card.querySelector('.vplayer'),{
+      controls:['play','progress','mute','fullscreen'],iconUrl:'/vendor/plyr-3.8.5/plyr.svg',
+      ratio:wide?'16:9':'3:4',autoplay:true,muted:true,loop:{active:true},storage:{enabled:false},
+      youtube:{rel:0,playsinline:1,iv_load_policy:3,modestbranding:1}});
+    const soundOn=()=>{
+      all.forEach(o=>{if(o.player!==player&&o.isReady())o.player.muted=true});
+      if(!heard){heard=true;player.currentTime=0} // first listen starts from the beginning
+      player.muted=false;player.volume=1;player.play();
+      card.classList.add('sound');
+      // Some phones stop the video when sound is switched on from outside YouTube's frame:
+      // then let the next tap go straight to YouTube.
+      setTimeout(()=>{if(card.classList.contains('sound')&&player.paused&&!userPaused)card.classList.add('native')},2500);
+    };
+    let userPaused=false;
+    player.on('ready',()=>{ready=true;player.muted=!wantSound;player.play();if(wantSound)soundOn()});
+    player.on('timeupdate',()=>{if(player.currentTime>.4)card.classList.add('live')});
+    player.on('volumechange',()=>card.classList.toggle('sound',!player.muted));
+    player.elements.container?.addEventListener('click',()=>{userPaused=true},true);
+    card.querySelector('.vsound').addEventListener('click',()=>{userPaused=false;ready?soundOn():wantSound=true});
+    all.push({player,isReady:()=>ready});
+  });
+}
+if(document.readyState==='complete')initVideos();else addEventListener('load',initVideos);
 
 /* ---------- order submit ---------- */
 ['nm','ph','ad'].forEach(id=>$(id).addEventListener('focus',()=>{
