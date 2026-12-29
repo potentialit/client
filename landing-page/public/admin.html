@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>SobarBazar — Order Admin</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:#fff7e8;color:#2b1a08}
+.wrap{max-width:960px;margin:auto;padding:16px}h1{color:#7c3f0e;font-size:22px}
+input,select,textarea{padding:11px;border:1px solid #d9c49a;border-radius:10px;font-size:16px;background:#fff;min-height:44px}
+button{min-height:44px;padding:10px 16px;border:0;border-radius:10px;background:#ea580c;color:#fff;font-weight:700;cursor:pointer}
+button.ghost{background:#fff;color:#7c3f0e;border:1px solid #d9c49a}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.filters>*{flex:1;min-width:130px}
+.card{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 2px 10px #8a4b1218}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.badge{background:#ffedd5;color:#7c3f0e;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700}
+.warn{background:#fee2e2;color:#991b1b}.ok{background:#dcfce7;color:#166534}
+a.call{background:#16a34a;color:#fff;padding:11px 16px;border-radius:10px;text-decoration:none;font-weight:700;display:inline-block}
+small{color:#7a5c33}.err{color:#b91c1c;font-weight:700}
+.switch{display:flex;align-items:center;gap:8px;font-weight:700}
+.switch input{width:26px;height:26px;min-height:44px;accent-color:#16a34a}
+</style></head><body><div class="wrap">
+<h1>SobarBazar — অর্ডার অ্যাডমিন</h1>
+<div id="loginBox" class="card">
+  <p>অ্যাডমিন পাসওয়ার্ড দিন</p>
+  <div class="row"><input id="em" type="email" placeholder="SobarBazar email" style="flex:1"><input id="pw" type="password" placeholder="Password" style="flex:1">
+  <button onclick="login()">Login</button></div><p class="err" id="loginErr"></p>
+</div>
+<div id="app" style="display:none">
+  <div class="filters">
+    <input id="q" placeholder="নাম / মোবাইল / Order ID খুঁজুন">
+    <select id="status"><option value="">সব স্ট্যাটাস</option><option>New</option><option>Confirmed</option>
+    <option>Shipped</option><option>Delivered</option><option>Returned</option><option>Cancelled</option></select>
+    <input id="from" type="date"><input id="to" type="date">
+    <button onclick="load()">খুঁজুন</button>
+    <button class="ghost" onclick="exportCsv()">CSV Export</button>
+  </div>
+  <p id="count"></p><div id="list"></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function login(){
+  const r=await fetch('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({email:$('em').value,password:$('pw').value})});
+  if(!r.ok){$('loginErr').textContent=(await r.json()).error||'Login failed';return}
+  $('loginBox').style.display='none';$('app').style.display='block';load();
+}
+function qs(){const p=new URLSearchParams({q:$('q').value,status:$('status').value,from:$('from').value,to:$('to').value});return p}
+async function load(){
+  const r=await fetch('/api/admin/orders?'+qs());
+  if(r.status===401){$('loginBox').style.display='block';$('app').style.display='none';return}
+  const {orders}=await r.json();
+  $('count').textContent='মোট অর্ডার: '+orders.length;
+  $('list').innerHTML=orders.map(card).join('')||'<p>কোনো অর্ডার নেই</p>';
+}
+function exportCsv(){location.href='/api/admin/orders?format=csv&'+qs()}
+function card(o){
+  let items=[];try{items=JSON.parse(o.items_json)}catch(e){}
+  const itemText=items.map(i=>esc(i.name)+' × '+i.qty+' = ৳'+i.line_total).join('<br>');
+  const purchase=o.purchase_status==='Sent'
+    ?'<span class="badge ok">Purchase: Sent ✓</span>'
+    :o.purchase_status==='Failed'
+    ?'<span class="badge warn">Purchase: Failed</span> <button onclick="retryPurchase(\''+o.id+'\')">Retry</button>'
+    :'<span class="badge">Purchase: পাঠানো হয়নি</span>';
+  const locked=o.purchase_status==='Sent';
+  return `<div class="card">
+   <div class="row"><b>${esc(o.id)}</b><span class="badge">${esc(o.status)}</span>
+   ${o.repeat_24h?'<span class="badge warn">⚠ ২৪ ঘণ্টায় আবার অর্ডার</span>':''}</div>
+   <p><b>${esc(o.name)}</b> · ${esc(o.phone)}<br><small>${esc(o.address)}</small><br>
+   <small>${esc(o.created_at)} ${o.utm_campaign?'· Campaign: '+esc(o.utm_campaign):''}</small></p>
+   <p>${itemText}<br>Subtotal ৳${o.subtotal} + Delivery ৳${o.delivery_charge} = <b>৳${o.total}</b></p>
+   <div class="row">
+     <a class="call" href="tel:${esc(o.phone)}">📞 কল করুন</a>
+     <label class="switch"><input type="checkbox" ${o.status==='Confirmed'||locked?'checked':''}
+       ${locked?'disabled':''} onchange="confirmToggle(this,'${o.id}')"> Confirm</label>
+     ${purchase}
+   </div>
+   <div class="row" style="margin-top:10px">
+     <select onchange="setStatus('${o.id}',this.value)">
+       ${['New','Shipped','Delivered','Returned','Cancelled'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}
+       ${o.status==='Confirmed'?'<option selected>Confirmed</option>':''}
+     </select>
+     <span>Total ৳ <input id="t-${o.id}" type="number" value="${o.total}" style="width:110px" ${locked?'disabled':''}>
+     <button class="ghost" onclick="saveTotal('${o.id}')">Save</button></span>
+   </div>
+   <div class="row" style="margin-top:8px"><input id="n-${o.id}" placeholder="নোট" value="${esc(o.note||'')}" style="flex:1">
+   <button class="ghost" onclick="saveNote('${o.id}')">নোট Save</button></div>
+   ${o.confirmed_at?`<small>Confirmed: ${esc(o.confirmed_by||'admin')} · ${esc(o.confirmed_at)}</small>`:''}
+  </div>`;
+}
+async function patch(id,body){
+  const r=await fetch('/api/admin/orders/'+id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)alert((await r.json()).error||'Failed'); load();
+}
+const setStatus=(id,status)=>patch(id,{status});
+const saveTotal=id=>patch(id,{total:Number($('t-'+id).value)});
+const saveNote=id=>patch(id,{note:$('n-'+id).value});
+async function confirmToggle(el,id){
+  if(!el.checked){el.checked=true;alert('Confirm একবার ON হলে OFF করা যায় না — Meta Purchase ইতিমধ্যে পাঠানো হয়েছে।');return}
+  if(!confirm('Confirm order and send Purchase to Meta?')){el.checked=false;return}
+  el.disabled=true;
+  const r=await fetch('/api/admin/orders/'+id+'/confirm',{method:'POST'});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)alert(d.error||'Confirm failed');
+  else if(d.purchase_status==='Failed')alert('Order Confirmed, কিন্তু Purchase পাঠানো যায়নি — Retry বাটন চাপুন।');
+  load();
+}
+async function retryPurchase(id){
+  const r=await fetch('/api/admin/orders/'+id+'/retry-purchase',{method:'POST'});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)alert(d.error||'Retry failed');
+  else if(d.purchase_status==='Failed')alert('আবারও Failed — Pixel ID / CAPI token চেক করুন।');
+  load();
+}
+load(); // shows login box if session cookie is absent/expired
+</script></body></html>
