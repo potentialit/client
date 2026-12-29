@@ -306,11 +306,12 @@ function initVideos(){
     player.on('statechange',()=>{if(v.ready&&!v.sound)player.embed.mute()});
     player.on('volumechange',()=>{if(v.ready&&v.sound===player.muted)player.muted?v.setSound(false):listen()});
     player.elements.container.addEventListener('click',()=>setTimeout(()=>{v.keepPlaying=!player.paused},200));
-    // YouTube can unmute, stall or stop a looping video by itself, so check it twice a second.
+    // YouTube can restore a visitor's old volume setting by itself: mute again at once.
+    setInterval(()=>{if(v.ready&&!v.sound&&player.embed.isMuted&&!player.embed.isMuted())player.embed.mute()},150);
+    // Loop, and restart a video that YouTube paused or stopped by itself.
     setInterval(()=>{
       const yt=player.embed;if(!v.ready||!yt||!yt.getPlayerState)return;
       const state=yt.getPlayerState(),t=yt.getCurrentTime()||0,d=yt.getDuration()||0;
-      if(!v.sound&&!yt.isMuted())yt.mute();
       played=state===1?played+1:state===3?played:0;
       card.classList.toggle('fresh',played<12);
       if(state===1&&t>.4)card.classList.add('live');
@@ -320,7 +321,7 @@ function initVideos(){
       if(!idle||document.hidden)return;
       // Never seek during the first load: on a slow connection that would break it.
       if(idle%60===0){yt.loadVideoById(card.dataset.id,t);if(!v.sound)yt.mute()} // stuck for 30 s: load again
-      else if(idle%12===0&&state!==3){yt.playVideo();played=0}
+      else if(idle%12===0&&state!==3||state===2&&idle===2){yt.playVideo();played=0}
     },500);
     all.push(v);
   });
