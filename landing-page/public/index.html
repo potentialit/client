@@ -9,8 +9,9 @@
 <meta property="og:image" content="https://cdn.sohozpro.com/5235a6f4-e7d3-46eb-bf95-31c6ca0c8203/1798096034273-30c3dfec.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap">
-<link rel="stylesheet" href="/vendor/plyr-3.8.5/plyr.css">
-<script defer src="/vendor/plyr-3.8.5/plyr.min.js"></script>
+<!-- Plyr comes from a CDN: our custom domain serves every file as text/html, and browsers then refuse CSS and JS files -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plyr@3.8.5/dist/plyr.css" integrity="sha384-p0YVfjKTNwLVaOGiWwKhfEDyw4UgjInvxOpaqAyiSXGO4isZ8rwBkISLMxXR6ji/" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/plyr@3.8.5/dist/plyr.min.js" integrity="sha384-wqHD0BHkabMaRhE6wA4uYHffnVfWZlrYTrvktjPIc9fnT+eCHxUMQ4q6FJXgrlMh" crossorigin="anonymous"></script>
 <style>
 *{box-sizing:border-box;margin:0;font-family:'Hind Siliguri',system-ui,sans-serif}
 body{background:linear-gradient(180deg,#fff3dd,#fffaf0 40%,#fdf6e9);color:#2b1a08;line-height:1.6}
@@ -287,7 +288,7 @@ function initVideos(){
     const v={ready:false,sound:false,keepPlaying:true};let idle=0,lastTime=-1,played=0;
     const stop=Number(card.dataset.stop)||Infinity;
     const player=v.player=new Plyr(card.querySelector('.vplayer'),{
-      controls:['play-large','play','progress','mute','fullscreen'],iconUrl:'/vendor/plyr-3.8.5/plyr.svg',
+      controls:['play-large','play','progress','mute','fullscreen'],iconUrl:'https://cdn.jsdelivr.net/npm/plyr@3.8.5/dist/plyr.svg',
       ratio:wide?'16:9':'3:4',autoplay:true,muted:true,storage:{enabled:false},keyboard:{focused:false,global:false},
       youtube:{rel:0,playsinline:1,iv_load_policy:3,modestbranding:1}});
     v.setSound=on=>{v.sound=on;card.classList.toggle('sound',on);if(v.ready&&player.muted===on)player.muted=!on};
