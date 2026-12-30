@@ -28,6 +28,7 @@ export async function onRequestPost(context) {
   if (Number(b.expected_total) !== priced.total)
     return json({ error: 'দাম আপডেট হয়েছে। নতুন সর্বমোট দেখে আবার অর্ডার করুন।', code: 'price', config: await publicConfig(env, settings) }, 409);
   if (priced.district) address += ' — জেলা: ' + priced.district;
+  else if (priced.unmatched) address += ' — ⚠️ জেলা মেলেনি, ডেলিভারি ৳' + priced.delivery_charge + ' ধরা হয়েছে';
 
   // Counted only for valid orders, so typos do not use up the limit.
   const limited = () => json({ error: 'এই মোবাইল বা ইন্টারনেট থেকে একটু আগে একটি অর্ডার এসেছে। আরেকটি অর্ডার কনফার্ম করতে WhatsApp-এ মেসেজ দিন।', code: 'limit' }, 429);

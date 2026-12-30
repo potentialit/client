@@ -21,9 +21,10 @@ export function priceOrder(items, settings, districtId) {
   }
   const district = DISTRICTS.find(d => d[0] === districtId) || null;
   const d = settings.delivery, free = gurKg >= d.free_kg;
-  if (!free && !district) fail('ডেলিভারি চার্জের জন্য আপনার জেলা বেছে নিন', { field: 'district' });
-  const delivery = free ? 0 : district[0] === 'dhaka' ? d.inside : d.outside;
-  return { lines, subtotal, delivery_charge: delivery, total: subtotal + delivery, gurKg, district: district ? district[1] : '' };
+  // No district found in the address (often a spelling mistake): the Dhaka charge, and the order is marked.
+  const unmatched = !free && !district;
+  const delivery = free ? 0 : unmatched || district[0] === 'dhaka' ? d.inside : d.outside;
+  return { lines, subtotal, delivery_charge: delivery, total: subtotal + delivery, gurKg, district: district ? district[1] : '', unmatched };
 }
 
 export function normalizePhone(raw) {
